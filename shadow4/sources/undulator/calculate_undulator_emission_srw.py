@@ -24,6 +24,7 @@ from copy import deepcopy
 import numpy
 import sys
 from scipy import interpolate
+import scipy.constants as codata
 from shadow4.sources.undulator.calculate_undulator_emission import _stokes_from_fields
 
 def _srw_stokes0_to_arrays(stk):
@@ -159,7 +160,9 @@ def _undul_phot_SRW(E_ENERGY, INTENSITY, LAMBDAU, NPERIODS, K, EMIN, EMAX, NG_E,
     #
     # define additional parameters needed by SRW
     #
-    B = k / 93.4 / lambdau
+    # formula suggested by Albert Van Eeckhout
+    #B = k / 93.4 / lambdau
+    B = (2 * codata.pi * codata.m_e * codata.c / codata.e) * (k / lambdau)
 
     #
     # prepare inputs
