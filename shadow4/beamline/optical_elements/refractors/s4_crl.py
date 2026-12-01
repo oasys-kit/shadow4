@@ -70,6 +70,9 @@ class S4CRL(CRL, S4RefractiveLensOpticalElementDecorator):
         For surface_shape=3, A list with the 10 conic coefficients of interface 1. None is considered as Plane.
     conic_coefficients2 : None or list, optional
         For surface_shape=3, A list with the 10 conic coefficients of interface 2. None is considered as Plane.
+    f_fresnel : int, optional
+        Electric fields of the refracted rays: 0 (default) without the Fresnel transmission amplitudes
+        (t_s = t_p = 1); 1 with the Fresnel transmission amplitudes (normalized to the transmitted power).
 
     Returns
     -------
@@ -100,6 +103,7 @@ class S4CRL(CRL, S4RefractiveLensOpticalElementDecorator):
                  radius=500e-6,        # for surface_shape=(1,2): lens radius [m] (for spherical, or radius at the tip for paraboloid)
                  conic_coefficients1=None,   # for surface_shape = 3: the conic coefficients of the first interface
                  conic_coefficients2=None,  # for surface_shape = 3: the conic coefficients of the second interface
+                 f_fresnel=0,          # 0=no Fresnel transmission amplitudes (t_s=t_p=1), 1=Fresnel transmission amplitudes
                  ):
         """
 
@@ -158,7 +162,9 @@ class S4CRL(CRL, S4RefractiveLensOpticalElementDecorator):
             "radius": radius,
             "conic_coefficients1": repr(conic_coefficients1),
             "conic_coefficients2": repr(conic_coefficients2),
+            "f_fresnel": f_fresnel,
         }
+        self._f_fresnel = f_fresnel
 
     def interthickness(self):
         """
@@ -318,6 +324,7 @@ optical_element = S4CRL(name='{name:s}',
      radius={radius:g}, # for surface_shape=(1,2): lens radius [m] (for spherical, or radius at the tip for paraboloid)
      conic_coefficients1={conic_coefficients1}, # for surface_shape = 3: the conic coefficients of the single lens interface 1
      conic_coefficients2={conic_coefficients2}, # for surface_shape = 3: the conic coefficients of the single lens interface 2
+     f_fresnel={f_fresnel}, # 0=no Fresnel transmission amplitudes (t_s=t_p=1), 1=Fresnel transmission amplitudes
      )
     """
         txt += txt_pre.format(**self.__inputs)
@@ -340,6 +347,7 @@ optical_element = S4CRL(name='{name:s}',
                                      material=self.get_material(),
                                      density=self._density,
                                      dabax=self._dabax,
+                                     f_fresnel=self._f_fresnel,
                                      )
 
         return lens_interfaces

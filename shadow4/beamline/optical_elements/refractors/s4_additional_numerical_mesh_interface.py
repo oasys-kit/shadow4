@@ -55,6 +55,7 @@ class S4AdditionalNumericalMeshInterface(S4NumericalMeshInterface):
             density_object     = 1.0  if ideal_interface is None else ideal_interface._density_object,
             density_image      = 1.0  if ideal_interface is None else ideal_interface._density_image,
             dabax              = None if ideal_interface is None else ideal_interface._dabax,
+            f_fresnel          = 0    if ideal_interface is None else ideal_interface._f_fresnel,
             )
 
         self.__ideal_interface          = ideal_interface

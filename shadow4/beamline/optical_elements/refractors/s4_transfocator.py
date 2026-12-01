@@ -66,6 +66,9 @@ class S4Transfocator(OpticalElement, S4OpticalElementDecorator):
         For surface_shape=3, A list with the 10 conic coefficients of interface 1. None is considered as Plane.
     conic_coefficients2 : list of (None or list), optional
         For surface_shape=3, A list with the 10 conic coefficients of interface 2. None is considered as Plane.
+    f_fresnel : int, optional
+        Electric fields of the refracted rays (for all the CRLs): 0 (default) without the Fresnel transmission
+        amplitudes (t_s = t_p = 1); 1 with the Fresnel transmission amplitudes (normalized to the transmitted power).
 
     Returns
     -------
@@ -97,6 +100,7 @@ class S4Transfocator(OpticalElement, S4OpticalElementDecorator):
                  conic_coefficients1=[None],   # for surface_shape = 3: the conic coefficients of the first interface
                  conic_coefficients2=[None],   # for surface_shape = 3: the conic coefficients of the second interface
                  empty_space_after_last_interface=[0.0],
+                 f_fresnel=0,          # 0=no Fresnel transmission amplitudes (t_s=t_p=1), 1=Fresnel transmission amplitudes
                  ):
         """
 
@@ -128,6 +132,7 @@ class S4Transfocator(OpticalElement, S4OpticalElementDecorator):
                      radius=radius[i],
                      conic_coefficients1=conic_coefficients1[i],
                      conic_coefficients2=conic_coefficients2[i],
+                     f_fresnel=f_fresnel,
                      )
             self._crl_list.append(l)
 
@@ -162,6 +167,7 @@ class S4Transfocator(OpticalElement, S4OpticalElementDecorator):
             "conic_coefficients1":              repr(conic_coefficients1),
             "conic_coefficients2":              repr(conic_coefficients2),
             "empty_space_after_last_interface": repr(empty_space_after_last_interface),
+            "f_fresnel":                        f_fresnel,
         }
 
     def get_crl_at_index(self, index):
@@ -271,6 +277,7 @@ optical_element = S4Transfocator(name='{name}',
      conic_coefficients1={conic_coefficients1}, # for surface_shape = 3: the conic coefficients of the single lens interface 1
      conic_coefficients2={conic_coefficients2}, # for surface_shape = 3: the conic coefficients of the single lens interface 2
      empty_space_after_last_interface={empty_space_after_last_interface},
+     f_fresnel={f_fresnel}, # 0=no Fresnel transmission amplitudes (t_s=t_p=1), 1=Fresnel transmission amplitudes
      )
     """
         txt += txt_pre.format(**self.__inputs)
