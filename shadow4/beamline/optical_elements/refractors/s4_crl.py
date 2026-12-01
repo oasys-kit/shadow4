@@ -154,14 +154,14 @@ class S4CRL(CRL, S4RefractiveLensOpticalElementDecorator):
             "convex_to_the_beam": convex_to_the_beam,
             "cylinder_angle": cylinder_angle,
             "ri_calculation_mode": ri_calculation_mode,
-            "prerefl_file": prerefl_file,
+            "prerefl_file": "" if prerefl_file is None else prerefl_file,
             "refraction_index": refraction_index,
             "attenuation_coefficient": attenuation_coefficient,
             "density": density,
             "dabax": dabax_txt,
             "radius": radius,
-            "conic_coefficients1": repr(conic_coefficients1),
-            "conic_coefficients2": repr(conic_coefficients2),
+            "conic_coefficients1": repr(None if conic_coefficients1 is None else numpy.asarray(conic_coefficients1, dtype=float).tolist()), # plain list (not "array(...)")
+            "conic_coefficients2": repr(None if conic_coefficients2 is None else numpy.asarray(conic_coefficients2, dtype=float).tolist()),
             "f_fresnel": f_fresnel,
         }
         self._f_fresnel = f_fresnel

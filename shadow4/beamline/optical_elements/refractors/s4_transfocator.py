@@ -164,8 +164,8 @@ class S4Transfocator(OpticalElement, S4OpticalElementDecorator):
                                                 % (dabax.get_file_f1f2(), dabax.get_file_CrossSec())
                                                 ),
             "radius":                           repr(radius),
-            "conic_coefficients1":              repr(conic_coefficients1),
-            "conic_coefficients2":              repr(conic_coefficients2),
+            "conic_coefficients1":              repr([None if c is None else numpy.asarray(c, dtype=float).tolist() for c in conic_coefficients1]), # plain lists (not "array(...)")
+            "conic_coefficients2":              repr([None if c is None else numpy.asarray(c, dtype=float).tolist() for c in conic_coefficients2]),
             "empty_space_after_last_interface": repr(empty_space_after_last_interface),
             "f_fresnel":                        f_fresnel,
         }

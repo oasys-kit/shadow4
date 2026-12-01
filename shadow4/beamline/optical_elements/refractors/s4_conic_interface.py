@@ -123,7 +123,7 @@ class S4ConicInterface(S4Interface, S4ConicOpticalElementDecorator):
              "r_attenuation_ima": r_attenuation_ima,
              "file_r_ind_obj": file_r_ind_obj,
              "file_r_ind_ima": file_r_ind_ima,
-             "conic_coefficients": repr(conic_coefficients),
+             "conic_coefficients": repr(None if conic_coefficients is None else numpy.asarray(conic_coefficients, dtype=float).tolist()), # plain list (not "array(...)")
              "dabax": self._get_dabax_txt(),
              "f_fresnel": f_fresnel,
         }
