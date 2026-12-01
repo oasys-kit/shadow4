@@ -13,6 +13,7 @@ from shadow4.beam.s4_beam import S4Beam
 from shadow4.beamline.s4_beamline_element import S4BeamlineElement
 from shadow4.beamline.s4_beamline_element_movements import S4BeamlineElementMovements
 from shadow4.physical_models.prerefl.prerefl import PreRefl
+from shadow4.tools.arrayofvectors import vector_cross, vector_dot, vector_modulus, vector_rotate_around_axis
 
 class S4Interface(Interface):
     """
@@ -538,11 +539,33 @@ class S4InterfaceElement(S4BeamlineElement):
         # refract beam in the mirror surface
         #
 
-        # The rays in total internal reflection are lost. The electric fields of the refracted rays are calculated
-        # with the Jones calculus, without the Fresnel transmission amplitudes (t_s = t_p = 1).
+        # The rays in total internal reflection are lost.
         # TODO (maybe): implement correctly in shadow4 via Fresnel equations for the transmitted beam
 
         footprint, normal = soe._apply_interface_refraction(input_beam, n1, n2, mu1, apply_attenuation=1)
+
+        #
+        # electric fields of the refracted rays: Jones calculus without the Fresnel transmission amplitudes
+        # (t_s = t_p = 1). The Jones matrix in the plane of incidence is the identity, therefore the field is rotated
+        # with the ray (around v_in x v_out, by the deviation angle), so that E_s, E_p and the refracted direction
+        # are perpendicular. The rotation is applied to the sigma and pi directions of the incident ray, so the
+        # Jones vector is unchanged and the sigma and pi directions of the refracted rays follow those of the incident
+        # rays (instead of the plane of incidence of each ray, that changes from ray to ray, e.g., in a lens).
+        # This is done in the same frame as the refraction (before undoing the interface movements). The Jones
+        # components are taken from the footprint, that includes the attenuation in the object space.
+        #
+        v_in = input_beam.get_columns([4, 5, 6]).T
+        v_out = footprint.get_columns([4, 5, 6]).T
+        e_S, e_P = input_beam.get_efield_directions()
+        axis = vector_cross(v_in, v_out)
+        deviation = numpy.arctan2(vector_modulus(axis), vector_dot(v_in, v_out))
+        forward = vector_modulus(axis) == 0         # no deviation: the axis is undefined (and not needed)
+        axis[forward] = e_S[forward]
+        deviation[forward] = 0.0
+        j0, j1 = footprint.get_jones_components()
+        footprint.set_jones_components(j0, j1,
+                                       e_S=vector_rotate_around_axis(e_S, axis, deviation),
+                                       e_P=vector_rotate_around_axis(e_P, axis, deviation))
 
         # interface movement (backwards):
         if movements is not None:

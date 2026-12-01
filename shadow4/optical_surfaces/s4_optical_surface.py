@@ -303,24 +303,8 @@ class S4OpticalSurface(object):
         v2t[tir] = v1.T[tir]
         v2 = v2t.T
 
-        #
-        # electric fields of the refracted rays: Jones calculus without the Fresnel transmission amplitudes
-        # (t_s = t_p = 1). The Jones matrix in the plane of incidence is the identity, therefore the field is rotated
-        # with the ray (around v_in x v_out, by the deviation angle), so that E_s, E_p and the refracted direction
-        # are perpendicular. The rotation is applied to the sigma and pi directions of the incident ray, so the
-        # Jones vector is unchanged and the sigma and pi directions of the refracted rays follow those of the incident
-        # rays (instead of the plane of incidence of each ray, that changes from ray to ray, e.g., in a lens).
-        #
-        e_S, e_P = beam.get_efield_directions()
-        axis = vector_cross(v1.T, v2t)
-        deviation = numpy.arctan2(vector_modulus(axis), vector_dot(v1.T, v2t))
-        forward = vector_modulus(axis) == 0         # no deviation: the axis is undefined (and not needed)
-        axis[forward] = e_S[forward]
-        deviation[forward] = 0.0
-        j0, j1 = beam.get_jones_components() # not changed
-        newbeam.set_jones_components(j0, j1,
-                                     e_S=vector_rotate_around_axis(e_S, axis, deviation),
-                                     e_P=vector_rotate_around_axis(e_P, axis, deviation))
+        # the electric fields of the refracted rays are not modified here (they keep the directions of the incident
+        # fields): they are calculated with the Jones calculus by the beamline element (S4InterfaceElement.trace_beam)
 
         # ;
         # ; writes the beam arrays
