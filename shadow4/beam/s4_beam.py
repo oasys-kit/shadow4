@@ -468,11 +468,11 @@ class S4Beam(object):
             * 31   S1- = `|`Es`|`^2 - `|`Ep`|`^2
             * 32   S2- = -2 `|`Es`|` `|`Ep`|` cos(phase_s-phase_p)
             * 33   S3-stokes = 2 `|`Es`|` `|`Ep`|` sin(phase_s-phase_p)
-            * 34   Power = intensity(col 23) * energy (col 11)
+            * 34   Power = intensity(col 23) * energy (col 26)
             * 35   Angle-X with Y: `|`arcsin(X')`|`
             * 36   Angle-Z with Y: `|`arcsin(Z')`|`
-            * 37   Angle-X with Y: `|`arcsin(X') - mean(arcsin(X'))`|`
-            * 38   Angle-Z with Y: `|`arcsin(Z') - mean(arcsin(Z'))`|`
+            * 37   Angle-X with Y: `|`arcsin(X' - <X'>)`|`, <X'> mean weighted with the intensity (col 23)
+            * 38   Angle-Z with Y: `|`arcsin(Z' - <Z'>)`|`, <Z'> mean weighted with the intensity (col 23)
             * 39   Phase difference in rad: Phase (s-polarization) - Phase (p-polarization)
             * 40   Complex amplitude of the electric vector (s-polarization) = `|`Es`|` exp(i phase_s)
             * 41   Complex amplitude of the electric vector (p-polarization) = `|`Ep`|` exp(i phase_p)
@@ -505,6 +505,9 @@ class S4Beam(object):
         """
         if column == -11: column = 26
 
+        if not (1 <= column <= 44):
+            raise ValueError("Invalid column number %s: it must be in [1, 44] (or -11 for the photon energy)" % repr(column))
+
         if column <= 18:
             out = self.rays[:,column-1]
         else:
@@ -520,9 +523,9 @@ class S4Beam(object):
             if column == 24: out =  numpy.sum(numpy.array([ ray[:,i]*ray[:,i] for i in [6,7,8] ]),axis=0)
             if column == 25: out =  numpy.sum(numpy.array([ ray[:,i]*ray[:,i] for i in [15,16,17] ]),axis=0)
             if column == 26: out =  ray[:,10]/A2EV
-            if column == 27: out =  ray[:,3]*ray[:,10]*1.0e8
-            if column == 28: out =  ray[:,4]*ray[:,10]*1.0e8
-            if column == 29: out =  ray[:,5]*ray[:,10]*1.0e8
+            if column == 27: out =  ray[:,3]*ray[:,10]*1.0e-8
+            if column == 28: out =  ray[:,4]*ray[:,10]*1.0e-8
+            if column == 29: out =  ray[:,5]*ray[:,10]*1.0e-8
             if column == 30:
                 E2s = numpy.sum(numpy.array([ ray[:,i]*ray[:,i] for i in [6,7,8] ]),axis=0)
                 E2p = numpy.sum(numpy.array([ ray[:,i]*ray[:,i] for i in [15,16,17] ]),axis=0)
@@ -2839,8 +2842,8 @@ class S4Beam(object):
             "Power = Intensity(col 23) * Energy (col 26)",
             "Angle-X with Y = |arcsin(X')|",
             "Angle-Z with Y = |arcsin(Z')|",
-            "Angle-X with Y = |arcsin(X') - mean(arcsin(X'))|",
-            "Angle-Z with Y = |arcsin(Z') - mean(arcsin(Z'))|",
+            "Angle-X with Y = |arcsin(X' - <X'>)|, <X'> intensity-weighted mean",
+            "Angle-Z with Y = |arcsin(Z' - <Z'>)|, <Z'> intensity-weighted mean",
             "Phase difference \u03C6\u209B-\u03C6\u209A",
             "Complex electric field (s-polariz)",
             "Complex electric field (p-polariz)",
@@ -2922,7 +2925,7 @@ class S4Beam(object):
         """
         return [
                 "X","Y","Z",
-                "X'", "Z'", "Z'",
+                "X'", "Y'", "Z'",
                 "Ex\u209B", "Ey\u209B", "Ez\u209B",
                 "Flag","K","Idx","Opt. Path",
                 "Phase\u209B","Phase\u209A",
@@ -2945,8 +2948,8 @@ class S4Beam(object):
                 "Power",
                 "Angle X^Y",
                 "Angle Z^Y",
-                "Angle X^Y",
-                "Angle Z^Y",
+                "Angle X^Y - mean",
+                "Angle Z^Y - mean",
                 "\u03C6\u209B-\u03C6\u209A", # phase_s - phase_p
                 "complex E\u209B",
                 "complex E\u209A",
@@ -2988,17 +2991,17 @@ class S4Beam(object):
     @classmethod
     def column_names_formatted(cls):
         return [
-            r"$x$ [user unit]", #"x [user unit]"],
-            r"$y$ [user unit]", #"y [user unit]"],
-            r"$z$ [user unit]", #"z [user unit]"],
-            r"$\dot{x}$ [rads]", #"x' [rads]"],
-            r"$\dot{y}$ [rads]", #"y' [rads]"],
-            r"$\dot{z}$ [rads]", #"z' [rads]"],
+            r"$x$ [m]", #"x [user unit]"],
+            r"$y$ [m]", #"y [user unit]"],
+            r"$z$ [m]", #"z [user unit]"],
+            r"$\dot{x}$ [rad]", #"x' [rads]"],
+            r"$\dot{y}$ [rad]", #"y' [rads]"],
+            r"$\dot{z}$ [rad]", #"z' [rads]"],
             r"$\mathbf{E}_{\sigma x}$", #"Es_x"],
             r"$\mathbf{E}_{\sigma y}$", #"Es_y"],
             r"$\mathbf{E}_{\sigma z}$", #"Es_z"],
             r"ray flag", #"Ray flag"],
-            r"$K = \frac{2 \pi}{\lambda} [A^{-1}]$", #"K magnitude"], ## [r"E [eV]", "Energy"],
+            r"$K = \frac{2 \pi}{\lambda}$ [cm$^{-1}$]", #"K magnitude"], ## [r"E [eV]", "Energy"],
             r"Ray index", #"Ray index"],
             r"s", #"Opt. Path"],
             r"$\phi_{\sigma}$", #"phase_s"],
@@ -3019,14 +3022,14 @@ class S4Beam(object):
             r"$K_z = \frac{2 \pi}{\lambda} \dot{z}$ [$\AA^{-1}$]", #"K_z"],
             r"$S_0 = \Vert\mathbf{E}_{\sigma}\Vert^2 + \Vert\mathbf{E}_{\pi}\Vert^2 $", #"S0"],
             r"$S_1 = \Vert\mathbf{E}_{\sigma}\Vert^2 - \Vert\mathbf{E}_{\pi}\Vert^2 $", #"S1"],
-            r"$S_2 = 2 \Vert\mathbf{E}_{\sigma}\Vert \cdot \Vert\mathbf{E}_{\pi}\Vert \cos{(\phi_{\sigma}-\phi_{\pi})}$", #"S2"],
+            r"$S_2 = -2 \Vert\mathbf{E}_{\sigma}\Vert \cdot \Vert\mathbf{E}_{\pi}\Vert \cos{(\phi_{\sigma}-\phi_{\pi})}$", #"S2"],
             r"$S_3 = 2 \Vert\mathbf{E}_{\sigma}\Vert \cdot \Vert\mathbf{E}_{\pi}\Vert \sin{(\phi_{\sigma}-\phi_{\pi})}$", #"S3"],
-            r"Power [eV/s]", #"Power", "Power",
+            r"Power", #"Power", "Power",
             r"Angle X^Y [rad]", # "Angle X^Y [rad]"],
             r"Angle Z^Y [rad]", # "Angle Z^Y [rad]"],
-            r"Angle X^Y [rad]", # "Angle X^Y [rad]"],
-            r"Angle Z^Y [rad]", # "Angle Z^Y [rad]"],
-            r"Phase difference \phi_{s}-\phi_{p}",
+            r"Angle X^Y - mean [rad]", # "Angle X^Y - mean [rad]"],
+            r"Angle Z^Y - mean [rad]", # "Angle Z^Y - mean [rad]"],
+            r"Phase difference $\phi_{s}-\phi_{p}$",
             r"complex $\mathbf{E}_{s}$",  # "Es_complex"],
             r"complex $\mathbf{E}_{p}$",  # "Es_complex"],
             r"$P_1 = S1/S0$",  # "P1"],
