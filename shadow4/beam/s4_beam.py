@@ -1060,24 +1060,32 @@ class S4Beam(object):
         modE_S = vector_modulus(E_S)
         modE_P = vector_modulus(E_P)
 
-        e_S = numpy.zeros_like(E_S)
-        e_P = numpy.zeros_like(E_P)
+        # Three mutually-exclusive, vectorized cases (replaces a per-ray Python loop):
+        #  1) S intensity present: e_S = E_S/|E_S| ; e_P = e_S x vOut
+        #  2) S zero, P present:   e_P = E_P/|E_P| ; e_S = vOut x e_P
+        #  3) both zero:           e_S = vOut x z_hat ; e_P = e_S x vOut
+        has_S = modE_S > 0
+        has_P_only = (~has_S) & (modE_P > 0)
 
-        for i in range(self.Nstored): # TODO: vectorize? difficult for possible patological cases....
-            if modE_S[i] > 0:
-                e_S[i, :] = E_S[i, :] / modE_S[i]
-                tmp = vector_cross(e_S[numpy.newaxis, i, :], vOut[numpy.newaxis, i, :])
-                e_P[i, :] = tmp
-            else: # S intensity is zero
-                if modE_P[i] > 0:
-                    e_P[i, :] = E_P[i, :] / modE_P[i]
-                    tmp = vector_cross(vOut[numpy.newaxis, i, :], e_P[numpy.newaxis, i, :])
-                    e_S[i, :] = tmp
-                else: # both S and P intensities are zero
-                    tmp = vector_cross(vOut[numpy.newaxis, i, :], numpy.array([[0,0,1]]))
-                    e_S[i, :] = tmp
-                    tmp = vector_cross(e_S[numpy.newaxis, i, :], vOut[numpy.newaxis, i, :])
-                    e_P[i, :] = tmp
+        safe_modE_S = numpy.where(has_S, modE_S, 1.0)
+        safe_modE_P = numpy.where(has_P_only, modE_P, 1.0)
+
+        e_S_case1 = E_S / safe_modE_S[:, numpy.newaxis]
+        e_P_case1 = vector_cross(e_S_case1, vOut)
+
+        e_P_case2 = E_P / safe_modE_P[:, numpy.newaxis]
+        e_S_case2 = vector_cross(vOut, e_P_case2)
+
+        z_hat = numpy.zeros_like(vOut)
+        z_hat[:, 2] = 1.0
+        e_S_case3 = vector_cross(vOut, z_hat)
+        e_P_case3 = vector_cross(e_S_case3, vOut)
+
+        has_S_col = has_S[:, numpy.newaxis]
+        has_P_only_col = has_P_only[:, numpy.newaxis]
+
+        e_S = numpy.where(has_S_col, e_S_case1, numpy.where(has_P_only_col, e_S_case2, e_S_case3))
+        e_P = numpy.where(has_S_col, e_P_case1, numpy.where(has_P_only_col, e_P_case2, e_P_case3))
 
         return e_S, e_P
 

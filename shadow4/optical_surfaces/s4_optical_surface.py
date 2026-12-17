@@ -133,8 +133,7 @@ class S4OpticalSurface(object):
         t, iflag = self.calculate_intercept_and_choose_solution(x1, v1, reference_distance=reference_distance)
 
         x2 = x1 + v1 * t
-        for i in range(flag.size):
-            if iflag[i] < 0: flag[i] = -100
+        flag[iflag < 0] = -100
 
         normal = self.get_normal(x2)
 
@@ -204,8 +203,7 @@ class S4OpticalSurface(object):
         t, iflag = self.calculate_intercept_and_choose_solution(x1, v1, reference_distance=reference_distance, method=0)
 
         x2 = x1 + v1 * t
-        for i in range(flag.size):
-            if iflag[i] < 0: flag[i] = -100
+        flag[iflag < 0] = -100
 
         # ;
         # ; Calculates the normal at each intercept [see shadow's normal.F]
@@ -280,8 +278,7 @@ class S4OpticalSurface(object):
         t, iflag = self.calculate_intercept_and_choose_solution(x1, v1, reference_distance=reference_distance, method=0)
 
         x2 = x1 + v1 * t
-        for i in range(flag.size):
-            if iflag[i] < 0: flag[i] = -100
+        flag[iflag < 0] = -100
 
         # ;
         # ; Calculates the normal at each intercept [see shadow's normal.F]
@@ -378,8 +375,7 @@ class S4OpticalSurface(object):
         t, iflag = self.calculate_intercept_and_choose_solution(x1, v1, reference_distance=reference_distance, method=0)
 
         x2 = x1 + v1 * t
-        for i in range(flag.size):
-            if iflag[i] < 0: flag[i] = -100
+        flag[iflag < 0] = -100
 
         # ;
         # ; Calculates the normal at each intercept [see shadow's normal.F]

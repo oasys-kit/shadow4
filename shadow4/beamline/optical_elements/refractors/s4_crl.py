@@ -331,24 +331,27 @@ optical_element = S4CRL(name='{name:s}',
         return txt
 
     def get_lens_interfaces(self):
+        # All lenses in the stack are identical, so the pair of half-lens interfaces only
+        # needs to be built once and reused for every lens_index (avoids n_lens redundant
+        # object constructions).
         single_lens_optical_surfaces = self.get_optical_surface_instance()
-        lens_interfaces              = numpy.full((self._n_lens, 2), None)
         boundary_shape               = self.get_boundary_shape()
 
-        for lens_index in range(self._n_lens):
-            lens_interfaces[lens_index, 0], \
-            lens_interfaces[lens_index, 1] = \
-                _get_lens_interfaces(lens_optical_surfaces=single_lens_optical_surfaces,
-                                     boundary_shape=boundary_shape,
-                                     ri_calculation_mode=self._ri_calculation_mode,
-                                     refraction_index=self._refraction_index,
-                                     attenuation_coefficient=self._attenuation_coefficient,
-                                     prerefl_file=self._prerefl_file,
-                                     material=self.get_material(),
-                                     density=self._density,
-                                     dabax=self._dabax,
-                                     f_fresnel=self._f_fresnel,
-                                     )
+        half_lens_1, half_lens_2 = _get_lens_interfaces(lens_optical_surfaces=single_lens_optical_surfaces,
+                                                         boundary_shape=boundary_shape,
+                                                         ri_calculation_mode=self._ri_calculation_mode,
+                                                         refraction_index=self._refraction_index,
+                                                         attenuation_coefficient=self._attenuation_coefficient,
+                                                         prerefl_file=self._prerefl_file,
+                                                         material=self.get_material(),
+                                                         density=self._density,
+                                                         dabax=self._dabax,
+                                                         f_fresnel=self._f_fresnel,
+                                                         )
+
+        lens_interfaces = numpy.full((self._n_lens, 2), None)
+        lens_interfaces[:, 0] = half_lens_1
+        lens_interfaces[:, 1] = half_lens_2
 
         return lens_interfaces
 

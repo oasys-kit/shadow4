@@ -20,6 +20,48 @@ from shadow4.tools.logger import is_verbose, is_debug
 
 import logging
 
+try:
+    import numba
+
+    @numba.njit(cache=True)
+    def _solve_quadratic_kernel(AA, BB, CC):
+        n = AA.shape[0]
+        TPAR1 = numpy.zeros(n)
+        TPAR2 = numpy.zeros(n)
+        IFLAG = numpy.ones(n)
+        for i in range(n):
+            if abs(AA[i]) < 1e-15:
+                TPAR1[i] = -CC[i] / BB[i]
+                TPAR2[i] = TPAR1[i]
+            else:
+                denom = 0.5 / AA[i]
+                deter = BB[i] * BB[i] - CC[i] * AA[i] * 4.0
+                if deter < 0.0:
+                    IFLAG[i] = -1
+                else:
+                    sq = deter ** 0.5
+                    TPAR1[i] = -(BB[i] + sq) * denom
+                    TPAR2[i] = -(BB[i] - sq) * denom
+        return TPAR1, TPAR2, IFLAG
+
+    _HAS_NUMBA = True
+except ImportError:
+    _HAS_NUMBA = False
+
+
+def _solve_quadratic_numpy(AA, BB, CC):
+    degenerate = numpy.abs(AA) < 1e-15
+    safe_AA = numpy.where(degenerate, 1.0, AA)
+    DETER = BB ** 2 - CC * AA * 4.0
+    SQ = numpy.sqrt(numpy.maximum(DETER, 0.0))
+    DENOM = 0.5 / safe_AA
+    t_deg = -CC / BB
+    TPAR1 = numpy.where(degenerate, t_deg, -(BB + SQ) * DENOM)
+    TPAR2 = numpy.where(degenerate, t_deg, -(BB - SQ) * DENOM)
+    IFLAG = numpy.where((~degenerate) & (DETER < 0.0), -1.0, 1.0)
+    return TPAR1, TPAR2, IFLAG
+
+
 class S4Conic(S4OpticalSurface):
     """
     Class to manage conic optical surfaces [expressed as a quadratoc polynomial].
@@ -706,7 +748,6 @@ class S4Conic(S4OpticalSurface):
         t = self.choose_solution(t1, t2, reference_distance=reference_distance, method=method)
         return t, iflag
 
-    # todo: vectorize?
     def calculate_intercept(self, XIN, VIN):
         """
         Calculates the intercept point (or stack of points) for a given ray or stack of rays,
@@ -767,27 +808,14 @@ class S4Conic(S4OpticalSurface):
         # ;C
         # ;C Solve now the second deg. equation **
         # ;C
-        TPAR1 = numpy.zeros_like(AA)
-        TPAR2 = numpy.zeros_like(AA)
-        IFLAG = numpy.ones_like(AA)
-
-        # TODO: remove loop!
-        for i in range(AA.size):
-            if numpy.abs(AA[i]) < 1e-15:
-                TPAR1[i] = - CC[i] / BB[i]
-                TPAR2[i] = TPAR1[i]
-            else:
-
-                DENOM = 0.5 / AA[i]
-                DETER = BB[i] ** 2 - CC[i] * AA[i] * 4
-
-                if DETER < 0.0:
-                    TPAR1[i] = 0.0
-                    TPAR2[i] = 0.0
-                    IFLAG[i] = -1
-                else:
-                    TPAR1[i] = -(BB[i] + numpy.sqrt(DETER)) * DENOM
-                    TPAR2[i] = -(BB[i] - numpy.sqrt(DETER)) * DENOM
+        if _HAS_NUMBA:
+            TPAR1, TPAR2, IFLAG = _solve_quadratic_kernel(
+                numpy.ascontiguousarray(AA, dtype=numpy.float64),
+                numpy.ascontiguousarray(BB, dtype=numpy.float64),
+                numpy.ascontiguousarray(CC, dtype=numpy.float64),
+            )
+        else:
+            TPAR1, TPAR2, IFLAG = _solve_quadratic_numpy(AA, BB, CC)
 
         # todo: return here the complex solutions and make the choice in choose_solution ?
         return TPAR1.real, TPAR2.real, IFLAG
@@ -821,11 +849,8 @@ class S4Conic(S4OpticalSurface):
         TPAR = numpy.zeros(TPAR1.size)
 
         if method == 0:
-            for i in range(TPAR1.size):
-                if ( numpy.abs(TPAR1[i]-reference_distance) <= numpy.abs(TPAR2[i]-reference_distance)):
-                   TPAR[i] = TPAR1[i]
-                else:
-                   TPAR[i] = TPAR2[i]
+            TPAR = numpy.where(numpy.abs(TPAR1 - reference_distance) <= numpy.abs(TPAR2 - reference_distance),
+                                TPAR1, TPAR2)
         elif method == 1:
             TPAR = TPAR1
         elif method == 2:
