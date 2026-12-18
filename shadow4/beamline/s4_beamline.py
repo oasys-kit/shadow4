@@ -9,7 +9,7 @@ import copy
 import re
 
 from syned.beamline.beamline import Beamline
-from shadow4.beamline.s4_beamline_element import S4BeamlineElement
+from shadow4.beamline.s4_beamline_element import S4BeamlineElement, unpack_trace_beam_result
 import numpy
 
 from shadow4.beamline.optical_elements.ideal_elements.s4_empty import S4Empty
@@ -393,7 +393,7 @@ class S4Beamline(Beamline):
         for i, element in enumerate(self.get_beamline_elements()):
             try:
                 element.set_input_beam(output_beam)
-                output_beam, output_mirr = element.trace_beam(**params)
+                output_beam, output_mirr = unpack_trace_beam_result(element.trace_beam(**params))
             except:
                 raise Exception("Error running beamline element # %d" % (i+1) )
 

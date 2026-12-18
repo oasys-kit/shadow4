@@ -14,6 +14,28 @@ from syned.beamline.element_coordinates import ElementCoordinates
 from shadow4.beam.s4_beam import S4Beam
 from shadow4.beamline.s4_beamline_element_movements import S4BeamlineElementMovements
 
+def unpack_trace_beam_result(result):
+    """
+    Normalizes the value returned by a beamline element trace_beam() to (output_beam, footprint).
+
+    Parameters
+    ----------
+    result : tuple
+        The value returned by trace_beam(). Standard elements return (output_beam, footprint); some elements (e.g.
+        hybrid screens, FZPs in shadow4_advanced) return (output_beam, footprint, calculation_result), and their
+        output_beam can be a list (e.g. [far_field_beam, near_field_beam] for a hybrid screen with propagation type
+        BOTH).
+
+    Returns
+    -------
+    tuple
+        (output_beam, footprint), with output_beam a single beam: if trace_beam() returned a list of beams, the first
+        one (the far field beam for hybrid screens) is used.
+    """
+    output_beam, footprint = result[0], result[1]
+    if isinstance(output_beam, (list, tuple)): output_beam = output_beam[0]
+    return output_beam, footprint
+
 class S4BeamlineElement(BeamlineElement):
     """
     Constructor.

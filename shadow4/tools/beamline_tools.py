@@ -10,6 +10,7 @@ except ImportError:
 import scipy.constants as codata
 from shadow4.sources.s4_light_source_base import S4LightSourceBase
 from shadow4.sources.s4_light_source_from_beamlines import S4LightSourceFromBeamlines
+from shadow4.beamline.s4_beamline_element import unpack_trace_beam_result
 
 def beamline_get_source_beam(beamline):
     """
@@ -68,7 +69,7 @@ def beamline_get_last_beam(beamline):
         if beam0 is None:
             beam1, _ = beamline.run_beamline()
         else:
-            beam1, _ = last_bel.trace_beam()
+            beam1, _ = unpack_trace_beam_result(last_bel.trace_beam())
 
     return beam1
 
