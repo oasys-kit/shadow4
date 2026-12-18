@@ -23,7 +23,7 @@ import logging
 try:
     import numba
 
-    @numba.njit(cache=True)
+    @numba.njit(cache=True, error_model="numpy") # numpy semantics for division by zero (inf, no exception), as the numpy fallback
     def _solve_quadratic_kernel(AA, BB, CC):
         n = AA.shape[0]
         TPAR1 = numpy.zeros(n)
@@ -56,9 +56,10 @@ def _solve_quadratic_numpy(AA, BB, CC):
     SQ = numpy.sqrt(numpy.maximum(DETER, 0.0))
     DENOM = 0.5 / safe_AA
     t_deg = -CC / BB
-    TPAR1 = numpy.where(degenerate, t_deg, -(BB + SQ) * DENOM)
-    TPAR2 = numpy.where(degenerate, t_deg, -(BB - SQ) * DENOM)
-    IFLAG = numpy.where((~degenerate) & (DETER < 0.0), -1.0, 1.0)
+    no_solution = (~degenerate) & (DETER < 0.0)
+    TPAR1 = numpy.where(degenerate, t_deg, numpy.where(no_solution, 0.0, -(BB + SQ) * DENOM)) # t=0 if no intercept, as in numba kernel
+    TPAR2 = numpy.where(degenerate, t_deg, numpy.where(no_solution, 0.0, -(BB - SQ) * DENOM))
+    IFLAG = numpy.where(no_solution, -1.0, 1.0)
     return TPAR1, TPAR2, IFLAG
 
 
