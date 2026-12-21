@@ -19,7 +19,7 @@ Ask before every commit/push. Loader for OASYS: syned-gui-2 (`syned_gui.json_loa
 ## 2. Fix what is saved (shadow4)
 - Support text for every constructor argument; from_json_dictionary() where the constructor builds internals
   (curved surfaces, crystals, gratings, multilayers, lenses...).
-- S4BeamlineElement: save movements; never save the input beam.
+- S4BeamlineElement: save movements; never save the input beam. Meshes: file name or arrays, as built.
 - S4Beamline: one json for source + all elements reruns the trace.
 
 ## 3. Clean up (shadow4): examples and docs (json.rst), remove old json helpers if any.
@@ -41,7 +41,15 @@ Ask before every commit/push. Loader for OASYS: syned-gui-2 (`syned_gui.json_loa
   plain syned files upgraded. Writer widget "Shadow4 Beamline File Writer" (shadow4 or plain syned json).
 - Tests with a fake canvas; real canvas: loaded chain traces the same beam as shadow4 directly.
 
-## Decisions for you
-1. Elements without shadow4 counterpart on upgrade: S4Screen placeholder (as wofry) or S4Empty?
-2. Movements and the S4 "decorators" (e.g. footprint, mirror errors): save them all (my proposal)?
-3. Existing Shadow4 menu: add the load entries there, or a separate menu?
+## Decisions (2026-12-21)
+1. Upgrade of elements without shadow4 counterpart: S4Screen placeholder with the same name, reported.
+2. Saved in the json:
+   a. Movements (S4BeamlineElementMovements: flag, offsets, rotations); downgrade drops them (reported).
+   b. Surface calculation (plane, sphere, ellipsoid, toroid, paraboloid, hyperboloid, conic, mesh; internal or
+      external, cylinder, focusing parameters): saved and rebuilt on reload (step 2), so the trace is identical.
+   c. Numerical meshes as built: the file name when built from a file (always the case in OASYS), the arrays
+      when built from arrays (user scripts).
+   The traced beam (input_beam) is never saved.
+3. Menu: "Load SHADOW4 beamline from JSON file(s)/URL..." added at the end of the existing Shadow4 menu.
+   JsonLoadMenu (syned-gui-2) gets plain loading methods callable from any menu entry; Syned and Wofry menus
+   unchanged. Writer widget in Shadow4 Tools.
