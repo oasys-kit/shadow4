@@ -16,6 +16,7 @@ shadow4: Ray tracing for x-ray and synchrotron optical systems.
 
    installation
    api
+   json
    examples
 
 Indices and tables

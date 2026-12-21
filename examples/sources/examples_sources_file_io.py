@@ -31,9 +31,7 @@ if __name__ == "__main__":
         file_name = 'example_sources_file_io_gaussian.json'
         gs.to_json(file_name=file_name)
 
-        gs_new = load_from_json_file(file_name,
-                                     exec_commands=
-                                     "from shadow4.sources.source_geometrical.source_gaussian import SourceGaussian")
+        gs_new = load_from_json_file(file_name)
 
         print(gs_new)
         beam2 = gs_new.get_beam()
@@ -55,9 +53,7 @@ if __name__ == "__main__":
         file_name = 'example_sources_file_io_rectangle.json'
         gs.to_json(file_name=file_name)
 
-        gs_new = load_from_json_file(file_name,
-                                     exec_commands=
-                                     "from shadow4.sources.source_geometrical.source_geometrical import SourceGeometrical")
+        gs_new = load_from_json_file(file_name)
         print(gs_new)
         beam2 = gs_new.get_beam()
         if do_plot:
@@ -82,7 +78,6 @@ if __name__ == "__main__":
                  emin=8000.0,     # Photon energy scan from energy (in eV)
                  emax=8100.0,     # Photon energy scan to energy (in eV)
                  ng_e=100,     # Photon energy scan number of points
-                 ng_j=100,     # Number of points in electron trajectory (per period) for internal calculation only
                  flag_emittance=1, # when sampling rays: Use emittance (0=No, 1=Yes)
                  )
     print(bm.info())
@@ -99,11 +94,7 @@ if __name__ == "__main__":
     file_name = 'example_sources_file_io_bending_magnet.json'
     light_source.to_json(file_name=file_name)
 
-    light_source_new = load_from_json_file(file_name,
-                                 exec_commands=
-                                 ["from shadow4.sources.bending_magnet.s4_bending_magnet import S4BendingMagnet",
-                                  "from shadow4.sources.s4_electron_beam import S4ElectronBeam",
-                                  "from shadow4.sources.bending_magnet.s4_bending_magnet_light_source import S4BendingMagnetLightSource"])
+    light_source_new = load_from_json_file(file_name)
     print(light_source_new.info())
 
 
@@ -111,7 +102,7 @@ if __name__ == "__main__":
 
     if do_plot:
         t0 = time.time()
-        beam1 = light_source.get_beam(verbose=0)
+        beam1 = light_source.get_beam()
         t1 = time.time()
         plot_scatter(beam1.rays[:, 0], beam1.rays[:, 2], title="BM ", show=0)
         plot_scatter(beam1.rays[:, 3], beam1.rays[:, 5], title="BM DIVERGENCES", show=1)

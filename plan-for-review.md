@@ -39,9 +39,15 @@ Ask before every commit/push. Loader for OASYS: syned-gui-2 (`syned_gui.json_loa
   gives plain syned for all; shadow4 examples run.
 - Not covered yet: S4LightSourceFromFile, S4LightSourceFromBeamlines, S4WigglerOptimizedLightSource.
 
-## 3. Clean up (shadow4): examples and docs (json.rst), remove old json helpers if any.
+## 3. Clean up (shadow4) -- DONE (not committed)
+- No old json helpers in shadow4. docs/json.rst (format, s4_arguments, meshes, dabax, movements, downgrade),
+  in index. examples/example_json_beamline.py (trace, save, load, same beam; plain syned with downgrade).
+- examples/sources/examples_sources_file_io.py: exec_commands not needed any more; it was broken
+  (S4BendingMagnet ng_j, get_beam(verbose)): fixed.
 
 ## 3b. Compatibility syned <-> shadow4
+- Found in step 3: S4Screen downgrades to the generic Absorber (should be Slit/BeamStopper by i_stop);
+  the movements of the elements are dropped without being reported.
 - Downgrade: syned.util.downgrade as is (S4* -> first syned class). To check: geometrical source -> EmptyLightSource
   (nothing kept: report it); S4 element wrappers -> BeamlineElement.
 - Upgrade: shadow4/upgrade.py, syned class -> S4 class (Mirror -> S4 conic/sphere/ellipsoid... by surface shape,
