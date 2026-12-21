@@ -5,14 +5,14 @@ s4_init_kwargs approach, PLAN_SYNED_AI.md) is kept as `syned-ai-old`, for refere
 Ask before every commit/push. Loader for OASYS: syned-gui-2 (`syned_gui.json_loading`), as for wofry.
 
 ## 0. Status (from a first look; step 1 measures it)
-- shadow4 0.2.7 is installed as a copy, not editable: reinstall `pip install -e` (shadow4, OASYS2-SHADOW4).
+- shadow4 0.2.7 was installed as a copy: now editable (shadow4, OASYS2-SHADOW4).
 - ~150 S4 classes; 69 beamline elements (S4*Element: optical element + coordinates + movements + input beam).
 - Known (syned plan, section 5): sphere mirror reloads but traces differently (surface not rebuilt);
   SourceGeometrical keys "f_color " / "f_foher " (trailing space) never saved; movements not saved.
 - Sources: S4*LightSource (undulator, BM, wiggler, Gaussian undulator) on syned LightSource;
   geometrical / from-file / from-beamlines sources on EmptyLightSource.
 
-## 1. Tests (shadow4, pytest) -- DONE (not committed)
+## 1. Tests (shadow4, pytest) -- DONE (commits 0451a8a; bug fixes 80e3190)
 - tests/test_json_round_trip.py: 49 elements (every concrete optical element, non-default values, movements),
   8 sources, 1 beamline. Checks: same class, same to_python_code(), same traced/generated beam.
 - Result: 75 passed, 98 xfailed (strict, one reason each). Class: always right. Python code: differs for
@@ -25,7 +25,7 @@ Ask before every commit/push. Loader for OASYS: syned-gui-2 (`syned_gui.json_loa
   full precision); SourceGridPolar default direction center [0,1,0] -> [0,0] (rays went along Z);
   SourceGridCartesian typo _real_space[1] (crash with more than one depth point).
 
-## 2. Fix what is saved (shadow4) -- DONE (not committed)
+## 2. Fix what is saved (shadow4) -- DONE (commit 9d94331)
 - shadow4/tools/s4_json.py: mixin S4JsonArguments (first base of the 18 root optical element classes).
   Records the arguments of the outermost constructor call (automatic, no list to maintain); to_dictionary()
   adds them in the key "s4_arguments" (syned keys unchanged: plain syned and downgrade read the file);
@@ -39,13 +39,13 @@ Ask before every commit/push. Loader for OASYS: syned-gui-2 (`syned_gui.json_loa
   gives plain syned for all; shadow4 examples run.
 - Not covered yet: S4LightSourceFromFile, S4LightSourceFromBeamlines, S4WigglerOptimizedLightSource.
 
-## 3. Clean up (shadow4) -- DONE (not committed)
+## 3. Clean up (shadow4) -- DONE (commit 20d0142)
 - No old json helpers in shadow4. docs/json.rst (format, s4_arguments, meshes, dabax, movements, downgrade),
   in index. examples/example_json_beamline.py (trace, save, load, same beam; plain syned with downgrade).
 - examples/sources/examples_sources_file_io.py: exec_commands not needed any more; it was broken
   (S4BendingMagnet ng_j, get_beam(verbose)): fixed.
 
-## 3b. Compatibility syned <-> shadow4 -- DONE (not committed)
+## 3b. Compatibility syned <-> shadow4 -- DONE (shadow4 32572ea, syned f44e32b)
 - syned.util.downgrade (syned, syned-ai): hook to_syned_object() (an object gives its syned equivalent);
   extra json entries of a beamline element (shadow4 movements) reported as not kept.
 - S4Screen.to_syned_object(): Screen / Slit / BeamStopper / Filter / FilterWithDensity (was the generic Absorber).
@@ -59,7 +59,7 @@ Ask before every commit/push. Loader for OASYS: syned-gui-2 (`syned_gui.json_loa
   to the same json (64 passed); known: plain Grating comes back as GratingVLS. Docs: json.rst.
 - Not upgraded: Laue crystals, Interface, lenses with non-conic surfaces, K_horizontal of IDs.
 
-## 4. OASYS2-SHADOW4 -- DONE (not committed)
+## 4. OASYS2-SHADOW4 -- DONE (OASYS2-SHADOW4 555cb56, shadow4 7952e37, syned-gui-2 4e3a4ec; all pushed)
 - config_from_json (sources, optics). Widgets fill themselves from the constructor arguments shadow4 records
   (optical elements) or the getters (sources): gui/syned_json.py (Shadow4JsonElement, Shadow4JsonSource,
   Shadow4JsonSynchrotronSource), shared surface fill in OWOpticalElementWithSurfaceShape, lens fill in OWAbstractLens.
