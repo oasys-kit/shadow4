@@ -104,8 +104,10 @@ class S4HyperboloidMirror(S4Mirror, S4HyperboloidOpticalElementDecorator):
                           f_refl            = f_refl,
                           file_refl         = file_refl,
                           refraction_index  = refraction_index,
-                          coating_material  = dabax,
-                          )
+                          coating_material  = coating_material,
+                          coating_density   = coating_density,
+                          coating_roughness = coating_roughness,
+                          dabax             = dabax)
 
         self.__inputs = {
             "name": name,

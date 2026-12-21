@@ -5,7 +5,7 @@ It may be redundant with SourceGeometrical.
 
 Notes
 -----
-Not used in OASYS. Not creating python scripts.
+Not used in OASYS.
 
 """
 import numpy
@@ -386,6 +386,24 @@ class SourceGaussian(S4LightSourceBase):
 
         return S4Beam.initialize_from_array(rays)
 
+    def to_python_code(self, **kwargs):
+        """
+        Returns the python code to recreate the Gaussian source and get its beam.
+
+        Returns
+        -------
+        str
+            The python code.
+        """
+        txt = "\n#\n#\n#"
+        txt += "\nfrom shadow4.sources.source_geometrical.source_gaussian import SourceGaussian"
+        txt += "\nlight_source = SourceGaussian(name='%s', nrays=%d, seed=%d," % (self.get_name(), self.get_nrays(), self.get_seed())
+        txt += "\n   sigmaX=%r, sigmaY=%r, sigmaZ=%r," % (float(self._sigmaX), float(self._sigmaY), float(self._sigmaZ))
+        txt += "\n   sigmaXprime=%r, sigmaZprime=%r," % (float(self._sigmaXprime), float(self._sigmaZprime))
+        txt += "\n   real_space_center=%r," % [float(v) for v in self._real_space_center]
+        txt += "\n   direction_space_center=%r)" % [float(v) for v in self._direction_space_center]
+        txt += "\nbeam = light_source.get_beam()"
+        return txt
 
 if __name__ == "__main__":
     src = SourceGaussian.initialize_from_keywords(

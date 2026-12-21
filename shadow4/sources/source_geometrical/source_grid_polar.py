@@ -7,6 +7,10 @@ from shadow4.sources.s4_light_source_base import S4LightSourceBase
 
 from shadow4.tools.arrayofvectors import vector_default_efields
 
+
+def _list_txt(values, fmt="%r"):
+    return "[" + ", ".join(fmt % (int(v) if fmt == "%d" else float(v)) for v in values) + "]"
+
 class SourceGridPolar(S4LightSourceBase):
 
     def __init__(self,
@@ -15,7 +19,7 @@ class SourceGridPolar(S4LightSourceBase):
                  real_space_points=[100,36],
                  direction_space_points=[1,1],
                  real_space_center=[0,0,0],
-                 direction_space_center=[0,1,0],
+                 direction_space_center=[0,0],
                  name="Undefined",
                  nrays=0, # not used
                  seed=0, # not used
@@ -349,13 +353,13 @@ class SourceGridPolar(S4LightSourceBase):
 
         txt += "\nfrom shadow4.sources.source_geometrical.source_grid_polar import SourceGridPolar"
         txt += "\nlight_source = SourceGridPolar(name='%s', " % (self.get_name())
-        txt += "\n   real_space_width = [%f, %f, %f]," % (tuple(self._real_space_width))
-        txt += "\n   real_space_center = [%f, %f, %f]," % (tuple(self._real_space_center))
-        txt += "\n   real_space_points = [%d, %d]," % (tuple(self._real_space_points))
-        txt += "\n   direction_space_width = [%f, %f]," % (tuple(self._direction_space_width))
-        txt += "\n   direction_space_center = [%f, %f]," % (tuple(self._direction_space_center))
-        txt += "\n   direction_space_points = [%d, %d]," % (tuple(self._direction_space_points))
-        txt += "\n   wavelength = %g," % self._wavelength
+        txt += "\n   real_space_width = %s," % _list_txt(self._real_space_width)
+        txt += "\n   real_space_center = %s," % _list_txt(self._real_space_center)
+        txt += "\n   real_space_points = %s," % _list_txt(self._real_space_points, "%d")
+        txt += "\n   direction_space_width = %s," % _list_txt(self._direction_space_width)
+        txt += "\n   direction_space_center = %s," % _list_txt(self._direction_space_center)
+        txt += "\n   direction_space_points = %s," % _list_txt(self._direction_space_points, "%d")
+        txt += "\n   wavelength = %r," % float(self._wavelength)
         txt += "\n   polarization_degree = %g," % self._polarization_degree
         txt += "\n   polarization_phase_deg = %g," % self._polarization_phase_deg
         txt += "\n   coherent_beam = %d)" % self._coherent_beam

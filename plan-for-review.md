@@ -20,8 +20,10 @@ Ask before every commit/push. Loader for OASYS: syned-gui-2 (`syned_gui.json_loa
 - Cause: each S4 class keeps its constructor arguments in a private `__inputs` dict (used by to_python_code);
   json saves only the syned keys and reload is cls() + keys, so names, coatings, ruling, crystal settings,
   lens counts, movements... are lost and internal surfaces/meshes are not rebuilt.
-- Found, not json: S4HyperboloidMirror passes dabax as coating_material (cannot trace with coating);
-  SourceGaussian.to_python_code() not implemented; SourceGridPolar.to_python_code() formatting bug.
+- Found, not json, FIXED (regression tests in the same file): S4HyperboloidMirror passed dabax as
+  coating_material; SourceGaussian.to_python_code() added; grid sources' to_python_code() (any list length,
+  full precision); SourceGridPolar default direction center [0,1,0] -> [0,0] (rays went along Z);
+  SourceGridCartesian typo _real_space[1] (crash with more than one depth point).
 
 ## 2. Fix what is saved (shadow4)
 - Proposed: save the constructor arguments (`__inputs`) and rebuild with the constructor (one shared

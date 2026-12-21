@@ -270,7 +270,7 @@ XFAIL = {
     'trace:mirror_sphere':           R_TRACE,
     'trace:mirror_sphere_ext':       R_TRACE,
     'trace:mirror_ellipsoid':        R_TRACE,
-    'trace:mirror_hyperboloid':      'shadow4 bug, not json: S4HyperboloidMirror passes dabax as coating_material',
+    'trace:mirror_hyperboloid':      R_TRACE,
     'trace:mirror_paraboloid':       R_TRACE,
     'trace:mirror_toroid':           R_TRACE,
     'trace:mirror_conic':            R_TRACE,
@@ -312,8 +312,7 @@ XFAIL = {
     'trace:beam_movement':           R_TRACE,
     'trace:super_ideal_lens':        R_TRACE,
     'code:geometrical':              'SourceGeometrical: energy distribution, coherent_beam... not restored',
-    'code:gaussian':                 'shadow4, not json: SourceGaussian.to_python_code() not implemented',
-    'code:grid_polar':               'shadow4 bug, not json: SourceGridPolar.to_python_code() string formatting',
+    'code:grid_polar':               R_ARGS,
     'beam:geometrical':              'SourceGeometrical: energy distribution, coherent_beam... not restored',
     'beam:grid_polar':               'SourceGridPolar constructor arguments not saved',
     'code:beamline':                 'beamline elements not rebuilt (see the element tests)',
@@ -390,7 +389,7 @@ SOURCES = {
                            name="g", nrays=600, seed=778, sigmaX=2e-6, sigmaY=1e-6, sigmaZ=3e-6, sigmaXprime=4e-6, sigmaZprime=5e-6,
                            real_space_center=[1e-6, 0.0, 2e-6], direction_space_center=[1e-6, 2e-6]),
     "grid_cartesian":  lambda: importlib.import_module("shadow4.sources.source_geometrical.source_grid_cartesian").SourceGridCartesian(
-                           real_space_width=[1e-4, 0.0, 2e-4], direction_space_width=[1e-5, 2e-5], real_space_points=[5, 1, 4],
+                           real_space_width=[1e-4, 1e-3, 2e-4], direction_space_width=[1e-5, 2e-5], real_space_points=[5, 3, 4],
                            direction_space_points=[2, 3], name="gc", wavelength=2e-10, polarization_degree=0.8),
     "grid_polar":      lambda: importlib.import_module("shadow4.sources.source_geometrical.source_grid_polar").SourceGridPolar(
                            real_space_width=[1e-4, 0.0, 2e-4], direction_space_width=[1e-5, 2e-5], real_space_points=[5, 8],
@@ -456,3 +455,35 @@ def test_beamline_run(name):
     beam1 = quiet(bl.run_beamline)[0]
     beam2 = quiet(reload(bl).run_beamline)[0]
     numpy.testing.assert_allclose(beam2.rays, beam1.rays, rtol=1e-12, atol=1e-15, equal_nan=True)
+
+
+# ----------------------------------------------------------------------------------------------------------
+# not json: shadow4 fixes found by these tests
+# ----------------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("name", SOURCES.keys())
+def test_source_python_code_runs(name):
+    """The generated script runs and gives the same beam (SourceGaussian had none; grid sources had format bugs)."""
+    source = quiet(SOURCES[name])
+    namespace = {}
+    quiet(exec, quiet(source.to_python_code), namespace)
+    numpy.testing.assert_allclose(namespace["beam"].rays, quiet(source.get_beam).rays, rtol=1e-12, atol=1e-15, equal_nan=True)
+
+
+@pytest.mark.parametrize("module_class", ["source_grid_polar.SourceGridPolar", "source_grid_cartesian.SourceGridCartesian"])
+def test_grid_source_defaults(module_class):
+    """Default grid sources give good rays (polar: direction center was [0,1,0]; cartesian: depth typo)."""
+    module, name = module_class.split(".")
+    source = getattr(importlib.import_module("shadow4.sources.source_geometrical." + module), name)()
+    beam = quiet(source.get_beam)
+    assert beam.get_number_of_rays(nolost=1) == beam.get_number_of_rays() > 0
+    assert numpy.all(numpy.isfinite(beam.rays[:, 0:6]))
+    assert numpy.all(beam.rays[:, 4] > 0.999)  # along the beam (Y)
+
+
+def test_hyperboloid_mirror_coating(beam):
+    """S4HyperboloidMirror passed dabax as coating_material: it could not trace with a coating."""
+    element = quiet(ELEMENTS["mirror_hyperboloid"])
+    assert element.get_optical_element()._coating == "Rh"
+    traced = trace(element, beam)
+    assert 0 < traced.get_intensity(nolost=1) < beam.get_intensity(nolost=1)
