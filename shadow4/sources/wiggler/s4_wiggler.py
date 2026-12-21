@@ -96,6 +96,8 @@ class S4Wiggler(Wiggler):
 
         # support text containg name of variable, help text and unit. Will be stored in self._support_dictionary
         self._add_support_text([
+                    ("magnetic_field_periodic", "0=external magnetic field (file), 1=periodic", ""),
+                    ("file_with_magnetic_field", "for magnetic_field_periodic=0: file with the magnetic field (Y in m, B in T)", ""),
                     ("EMIN", "minimum photon energy", "eV" ),
                     ("EMAX", "maximum photon energy", "eV"),
                     ("NG_E", "number of energy points", ""),

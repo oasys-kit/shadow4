@@ -103,7 +103,7 @@ class S4Undulator(Undulator):
         self._ng_j = ng_j       # Number of points in electron trajectory (per period)
 
 
-        self.code_undul_phot = code_undul_phot
+        self._code_undul_phot = code_undul_phot
 
         self._flag_emittance             =  flag_emittance # Yes  # Use emittance (0=No, 1=Yes)
         self._flag_size                  =  flag_size # 0=point,1=Gaussian,2=backpropagate Divergences
@@ -124,6 +124,7 @@ class S4Undulator(Undulator):
 
         # support text containg name of variable, help text and unit. Will be stored in self._support_dictionary
         self._add_support_text([
+            ("code_undul_phot",                  "code for far field and backpropagation: internal, pysru, srw",                                ""),
             ("emin",                             "minimum photon energy",                                                                        "eV" ),
             ("emax",                             "maximum photon energy",                                                                        "eV"),
             ("ng_e",                             "number of energy points",                                                                      ""),
@@ -143,6 +144,14 @@ class S4Undulator(Undulator):
             ("weight_ratio",                     "for flag_backprop_recalculate_source=1, the ratio value sigma/window halfwidth",               ""),
             ("flag_energy_spread",               "for monochromatod sources, apply (1) or not (0) electron energy spread correction", ""),
         ] )
+
+    @property
+    def code_undul_phot(self):
+        """Code used for the far field and the backpropagation: internal, pysru or srw."""
+        return self._code_undul_phot
+
+    @code_undul_phot.setter
+    def code_undul_phot(self, value): self._code_undul_phot = value
 
     def get_info(self, debug=False):
         """

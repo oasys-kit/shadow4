@@ -59,14 +59,22 @@ Ask before every commit/push. Loader for OASYS: syned-gui-2 (`syned_gui.json_loa
   to the same json (64 passed); known: plain Grating comes back as GratingVLS. Docs: json.rst.
 - Not upgraded: Laue crystals, Interface, lenses with non-conic surfaces, K_horizontal of IDs.
 
-## 4. OASYS2-SHADOW4
-- config_from_json (sources, optics); per widget syned_classes(), populate_specific_from_syned(),
-  accepts_syned() where several widgets share a class (e.g. screen/slits vs empty element, CRL vs lens).
-- json_link_channel = "Shadow Data"; shared code in gui/ (like wofry gui/syned_json.py); loader from
-  syned-gui-2 only (no dependency on OASYS2-SYNED).
-- Menu Shadow4: add "Load SHADOW4 beamline from JSON file(s)/URL..." to the existing Shadow4 menu (JsonLoadMenu);
-  plain syned files upgraded. Writer widget "Shadow4 Beamline File Writer" (shadow4 or plain syned json).
-- Tests with a fake canvas; real canvas: loaded chain traces the same beam as shadow4 directly.
+## 4. OASYS2-SHADOW4 -- DONE (not committed)
+- config_from_json (sources, optics). Widgets fill themselves from the constructor arguments shadow4 records
+  (optical elements) or the getters (sources): gui/syned_json.py (Shadow4JsonElement, Shadow4JsonSource,
+  Shadow4JsonSynchrotronSource), shared surface fill in OWOpticalElementWithSurfaceShape, lens fill in OWAbstractLens.
+- All source and optics widgets except the transfocator (its tabs are built when the widget is created).
+- Menu Shadow4: "Load SHADOW4 beamline from JSON file(s)/URL..." at the end (syned-gui-2 JsonLoadActions);
+  plain syned files upgraded (shadow4.tools.json_upgrade). Widget "Shadow4 Beamline File Writer" (shadow4 or plain syned).
+- Choices: flag_emittance=0 -> "Zero emittance" (same rays; beam sizes of the file not kept, reported);
+  multilayer densities None -> the element density shadow4 uses; file names None -> "".
+- Not loadable (reported "no widget" or as a note): S4Transfocator, S4NumericalMesh* alone (only as modified surface),
+  interfaces other than conic, conic lenses, user-defined energy spectrum given as arrays, undulator K_horizontal.
+- syned-gui-2: loader skips private widget classes (_OWMirror), optional check_data(), hook json_equivalent(),
+  arrays compared as lists, EmptyLightSource subclasses (geometrical sources) are light sources; JsonLoadActions.
+- shadow4: S4Undulator saves code_undul_phot, S4Wiggler saves magnetic_field_periodic and file_with_magnetic_field.
+- Tests: OASYS2-SHADOW4/tests (50): every widget rebuilds the object of the file; a loaded chain traces the same
+  beam as shadow4; writer; menu upgrade. Real canvas (offscreen): menu load + run gives the same beam.
 
 ## Decisions (2026-12-21)
 1. Upgrade of elements without shadow4 counterpart: S4Screen placeholder with the same name, reported.

@@ -387,3 +387,14 @@ def test_hyperboloid_mirror_coating(beam):
     assert element.get_optical_element()._coating == "Rh"
     traced = trace(element, beam)
     assert 0 < traced.get_intensity(nolost=1) < beam.get_intensity(nolost=1)
+
+
+def test_undulator_code_and_wiggler_field_file():
+    """Values that were not saved: the undulator calculation code, the wiggler magnetic field source and file."""
+    from shadow4.sources.undulator.s4_undulator import S4Undulator
+    from shadow4.sources.wiggler.s4_wiggler import S4Wiggler
+    undulator = load_from_json_text(S4Undulator(code_undul_phot="srw").to_json())
+    assert undulator.code_undul_phot == "srw"
+    wiggler = load_from_json_text(S4Wiggler(magnetic_field_periodic=0, file_with_magnetic_field="field.b").to_json())
+    assert wiggler._magnetic_field_periodic == 0
+    assert wiggler._file_with_magnetic_field == "field.b"
