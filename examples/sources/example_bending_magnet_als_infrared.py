@@ -6,9 +6,8 @@ from shadow4.sources.bending_magnet.s4_bending_magnet_light_source import S4Bend
 
 
 if __name__ == "__main__":
-    from srxraylib.plot.gol import plot_scatter, set_qt
+    from srxraylib.plot.gol import plot_scatter
 
-    set_qt()
 
     sigma_x  = 39e-6
     sigma_xp = 2000e-12 / 51e-6

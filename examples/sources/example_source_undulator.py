@@ -10,8 +10,7 @@ from shadow4.sources.undulator.s4_undulator_light_source import S4UndulatorLight
 if __name__ == "__main__":
 
 
-    from srxraylib.plot.gol import plot, set_qt
-    set_qt()
+    from srxraylib.plot.gol import plot
 
     do_plots = True
 

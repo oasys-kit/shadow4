@@ -4,8 +4,7 @@ from shadow4.sources.source_geometrical.source_gaussian import SourceGaussian
 
 if __name__ == "__main__":
     from syned.util.json_tools import load_from_json_file
-    from srxraylib.plot.gol import plot,plot_scatter, set_qt
-    set_qt()
+    from srxraylib.plot.gol import plot, plot_scatter
 
     do_plot = 1
 

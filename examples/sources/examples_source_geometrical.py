@@ -3,8 +3,7 @@ from shadow4.sources.source_geometrical.source_geometrical import SourceGeometri
 
 if __name__ == "__main__":
 
-    from srxraylib.plot.gol import plot,plot_scatter, set_qt
-    set_qt()
+    from srxraylib.plot.gol import plot, plot_scatter
 
     do_plot=True
 

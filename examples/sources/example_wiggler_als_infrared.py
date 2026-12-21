@@ -1,7 +1,7 @@
 
 import numpy
 
-from srxraylib.plot.gol import plot,plot_scatter, set_qt
+from srxraylib.plot.gol import plot, plot_scatter
 
 from syned.storage_ring.electron_beam import ElectronBeam
 
@@ -47,7 +47,6 @@ def create_file_with_magnetic_field(filename):
 
 if __name__ == "__main__":
 
-    set_qt()
 
     use_emittances=True
     e_min = 0.4

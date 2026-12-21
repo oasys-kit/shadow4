@@ -79,8 +79,6 @@ def example_double_gaussian():
     print(isinstance(a, SourceGaussian))
 
 if __name__ == "__main__":
-    from srxraylib.plot.gol import set_qt
-    set_qt()
     example_point_source()
     example_collimated_source()
     example_double_gaussian()
