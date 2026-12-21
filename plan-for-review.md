@@ -12,13 +12,20 @@ Ask before every commit/push. Loader for OASYS: syned-gui-2 (`syned_gui.json_loa
 - Sources: S4*LightSource (undulator, BM, wiggler, Gaussian undulator) on syned LightSource;
   geometrical / from-file / from-beamlines sources on EmptyLightSource.
 
-## 1. Tests (shadow4, pytest)
-- For each class (sources, optical elements, element wrappers, beamline): non-default values -> json ->
-  reload -> same class, every constructor argument equal, same traced beam (fixed seed). Known bugs xfail.
+## 1. Tests (shadow4, pytest) -- DONE (not committed)
+- tests/test_json_round_trip.py: 49 elements (every concrete optical element, non-default values, movements),
+  8 sources, 1 beamline. Checks: same class, same to_python_code(), same traced/generated beam.
+- Result: 75 passed, 98 xfailed (strict, one reason each). Class: always right. Python code: differs for
+  almost all. Trace: differs for most; meshes and paraboloid grating/crystal cannot trace after reload.
+- Cause: each S4 class keeps its constructor arguments in a private `__inputs` dict (used by to_python_code);
+  json saves only the syned keys and reload is cls() + keys, so names, coatings, ruling, crystal settings,
+  lens counts, movements... are lost and internal surfaces/meshes are not rebuilt.
+- Found, not json: S4HyperboloidMirror passes dabax as coating_material (cannot trace with coating);
+  SourceGaussian.to_python_code() not implemented; SourceGridPolar.to_python_code() formatting bug.
 
 ## 2. Fix what is saved (shadow4)
-- Support text for every constructor argument; from_json_dictionary() where the constructor builds internals
-  (curved surfaces, crystals, gratings, multilayers, lenses...).
+- Proposed: save the constructor arguments (`__inputs`) and rebuild with the constructor (one shared
+  from_json_dictionary for all S4 classes), instead of support text class by class.
 - S4BeamlineElement: save movements; never save the input beam. Meshes: file name or arrays, as built.
 - S4Beamline: one json for source + all elements reruns the trace.
 
