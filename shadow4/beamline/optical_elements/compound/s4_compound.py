@@ -1,6 +1,7 @@
 """
 The s4 compound optical element (combination of multiple beamline elements).
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 
 from syned.beamline.optical_element import OpticalElement
@@ -20,7 +21,7 @@ from shadow4.beamline.optical_elements.crystals.s4_conic_crystal import S4ConicC
 from shadow4.beamline.optical_elements.mirrors.s4_conic_mirror import S4ConicMirror, S4ConicMirrorElement
 
 
-class S4Compound(OpticalElement, S4OpticalElementDecorator):
+class S4Compound(S4JsonArguments, OpticalElement, S4OpticalElementDecorator):
     """
     Shadow4 Compound Element Class
     This is a base class for compound elements, that is a list of elements.

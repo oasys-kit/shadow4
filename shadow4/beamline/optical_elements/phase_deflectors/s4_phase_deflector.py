@@ -29,6 +29,7 @@ the same way ``S4Interface`` is mixed with a surface-shape decorator and
 relies on it for ``get_optical_surface_instance()``.
 """
 from __future__ import annotations
+from shadow4.tools.s4_json import S4JsonArguments
 
 import numpy
 from numpy.typing import ArrayLike
@@ -46,7 +47,7 @@ from shadow4.beamline.s4_optical_element_decorators import S4OpticalElementDecor
 from shadow4.physical_models.prerefl.prerefl import PreRefl
 
 
-class S4PhaseDeflector(OpticalElementsWithSurfaceShape, S4OpticalElementDecorator):
+class S4PhaseDeflector(S4JsonArguments, OpticalElementsWithSurfaceShape, S4OpticalElementDecorator):
     """
     Shadow4 phase-deflector base class.
 

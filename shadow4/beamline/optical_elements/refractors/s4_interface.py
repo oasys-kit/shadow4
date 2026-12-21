@@ -1,6 +1,7 @@
 """
 S4 refractive interface.
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 
 from syned.beamline.element_coordinates import ElementCoordinates
@@ -15,7 +16,7 @@ from shadow4.beamline.s4_beamline_element_movements import S4BeamlineElementMove
 from shadow4.physical_models.prerefl.prerefl import PreRefl
 from shadow4.tools.arrayofvectors import vector_cross, vector_dot, vector_modulus, vector_rotate_around_axis, vector_norm
 
-class S4Interface(Interface):
+class S4Interface(S4JsonArguments, Interface):
     """
     Shadow4 refractive interface class
     This is a base class for refractors.

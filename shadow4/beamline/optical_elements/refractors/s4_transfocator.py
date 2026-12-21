@@ -1,6 +1,7 @@
 """
 The s4 transfocator (optical element and beamline element).
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 
 from syned.beamline.element_coordinates import ElementCoordinates
@@ -14,7 +15,7 @@ from shadow4.beamline.s4_optical_element_decorators import S4OpticalElementDecor
 from shadow4.beamline.optical_elements.refractors.s4_crl import S4CRL, S4CRLElement
 from shadow4.tools.logger import set_verbose,set_debug, is_verbose, is_debug
 
-class S4Transfocator(OpticalElement, S4OpticalElementDecorator):
+class S4Transfocator(S4JsonArguments, OpticalElement, S4OpticalElementDecorator):
     """
     Constructor.
 

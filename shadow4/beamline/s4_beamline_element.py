@@ -101,6 +101,27 @@ class S4BeamlineElement(BeamlineElement):
         """
         self.__movements = movements
 
+    #
+    # json: the syned keys (optical element, coordinates) and the movements (the input beam is not saved)
+    #
+    MOVEMENTS_FIELDS = ("f_move", "offset_x", "offset_y", "offset_z", "rotation_x", "rotation_y", "rotation_z")
+
+    def to_dictionary(self):
+        dictionary = super().to_dictionary()
+        movements = self.get_movements()
+        dictionary["movements"] = None if movements is None else \
+            {field: getattr(movements, field) for field in self.MOVEMENTS_FIELDS}
+        return dictionary
+
+    @classmethod
+    def from_json_dictionary(cls, dictionary, decode):
+        movements = dictionary.get("movements", None)
+        element = super().from_json_dictionary({k: v for k, v in dictionary.items() if k != "movements"}, decode)
+        if movements is not None:
+            element.set_movements(S4BeamlineElementMovements(**{k: v for k, v in movements.items()
+                                                                if k in cls.MOVEMENTS_FIELDS}))
+        return element
+
     def trace_beam(self, **params):
         """
         Performs the ray tracing (trace). To be implemented in the derived classes.

@@ -25,11 +25,19 @@ Ask before every commit/push. Loader for OASYS: syned-gui-2 (`syned_gui.json_loa
   full precision); SourceGridPolar default direction center [0,1,0] -> [0,0] (rays went along Z);
   SourceGridCartesian typo _real_space[1] (crash with more than one depth point).
 
-## 2. Fix what is saved (shadow4)
-- Proposed: save the constructor arguments (`__inputs`) and rebuild with the constructor (one shared
-  from_json_dictionary for all S4 classes), instead of support text class by class.
-- S4BeamlineElement: save movements; never save the input beam. Meshes: file name or arrays, as built.
-- S4Beamline: one json for source + all elements reruns the trace.
+## 2. Fix what is saved (shadow4) -- DONE (not committed)
+- shadow4/tools/s4_json.py: mixin S4JsonArguments (first base of the 18 root optical element classes).
+  Records the arguments of the outermost constructor call (automatic, no list to maintain); to_dictionary()
+  adds them in the key "s4_arguments" (syned keys unchanged: plain syned and downgrade read the file);
+  from_json_dictionary() calls the constructor with them, and warns if the rebuilt syned keys differ from the
+  saved ones (object modified after construction). Files without "s4_arguments": syned default (keys).
+  Dabax objects saved by their files. Meshes as built (file name or arrays), automatically.
+- S4BeamlineElement: key "movements" (the input beam is never saved).
+- Sources (built with setters, kept on syned keys): SourceGeometrical keys "f_color "/"f_foher " had a
+  trailing space (never saved), f_phot added; SourceGridPolar had no support text.
+- Tests: 247 passed, no known failures; no warning at loading; old files (no s4_arguments) load; downgrade
+  gives plain syned for all; shadow4 examples run.
+- Not covered yet: S4LightSourceFromFile, S4LightSourceFromBeamlines, S4WigglerOptimizedLightSource.
 
 ## 3. Clean up (shadow4): examples and docs (json.rst), remove old json helpers if any.
 

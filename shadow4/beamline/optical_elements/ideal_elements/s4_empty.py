@@ -1,6 +1,7 @@
 """
 The s4 empty (pass-through) ideal element (optical element and beamline element).
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 from syned.beamline.optical_elements.ideal_elements.screen import Screen
 from syned.beamline.element_coordinates import ElementCoordinates
@@ -9,7 +10,7 @@ from shadow4.beamline.s4_optical_element_decorators import S4OpticalElementDecor
 from shadow4.beamline.s4_beamline_element import S4BeamlineElement
 from shadow4.beam.s4_beam import S4Beam
 
-class S4Empty(Screen, S4OpticalElementDecorator):
+class S4Empty(S4JsonArguments, Screen, S4OpticalElementDecorator):
     def __init__(self, name="Undefined"):
         super().__init__(name=name)
 

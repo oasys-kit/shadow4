@@ -1,6 +1,7 @@
 """
 The s4 crystal base class (optical element and beamline element).
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 
 from syned.beamline.element_coordinates import ElementCoordinates
@@ -34,7 +35,7 @@ from shadow4.tools.logger import is_verbose, is_debug
 
 import scipy.constants as codata
 
-class S4Crystal(Crystal):
+class S4Crystal(S4JsonArguments, Crystal):
     """
     Shadow4 Crystal Class
     This is a base class for perfect crystal in reflection geometry (Bragg), using the diffracted beam.

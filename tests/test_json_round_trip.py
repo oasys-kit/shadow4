@@ -11,7 +11,7 @@ when the element has them), written to json, reloaded and compared with the orig
 * same traced beam (same input beam).
 
 Sources: same class, same python code, same generated beam (fixed seed). Beamline: same python code and same
-final beam. Known failures are marked xfail (strict): remove the mark when fixed.
+final beam. Known failures, if any, are marked xfail (strict) in XFAIL.
 """
 import io
 import os
@@ -153,6 +153,8 @@ ELEMENTS = {
     "grating_mesh_file":   lambda: grating("gratings.s4_numerical_mesh_grating.S4NumericalMeshGrating", surface_data_file=MESH_FILE),
     # crystals
     "crystal_plane":       lambda: crystal("crystals.s4_plane_crystal.S4PlaneCrystal"),
+    "crystal_dabax":       lambda: crystal("crystals.s4_plane_crystal.S4PlaneCrystal",  # dabax object saved by its files
+                               dabax=importlib.import_module("dabax.dabax_xraylib").DabaxXraylib(file_f0="f0_xop.dat")),
     "crystal_sphere":      lambda: crystal("crystals.s4_sphere_crystal.S4SphereCrystal", radius=50.0, is_cylinder=1),
     "crystal_ellipsoid":   lambda: crystal("crystals.s4_ellipsoid_crystal.S4EllipsoidCrystal", min_axis=2.0, maj_axis=12.0, pole_to_focus=10.0, is_cylinder=1),
     "crystal_hyperboloid": lambda: crystal("crystals.s4_hyperboloid_crystal.S4HyperboloidCrystal", min_axis=2.0, maj_axis=4.0, pole_to_focus=10.0, is_cylinder=1),
@@ -209,115 +211,13 @@ def reload(obj):
 
 
 def trace(element, beam):
+    numpy.random.seed(123)  # some elements (mosaic crystals) are Monte Carlo
     element.set_input_beam(beam.duplicate())
     return quiet(element.trace_beam)[0]
 
 
-R_ARGS  = "constructor arguments not saved (kept in the private __inputs dict): python code differs"
-R_TRACE = "reloaded element not rebuilt from its constructor arguments: traces differently"
-R_MESH  = "numerical mesh (file name or arrays) not saved: reloaded element cannot trace"
-R_PARAB = "paraboloid parameters not saved: reloaded element cannot trace (division by zero)"
-
 # known failures (xfail, strict): remove an entry when it is fixed
-XFAIL = {
-    'code:mirror_plane':             R_ARGS,
-    'code:mirror_sphere':            R_ARGS,
-    'code:mirror_sphere_ext':        R_ARGS,
-    'code:mirror_ellipsoid':         R_ARGS,
-    'code:mirror_hyperboloid':       R_ARGS,
-    'code:mirror_paraboloid':        R_ARGS,
-    'code:mirror_toroid':            R_ARGS,
-    'code:mirror_conic':             R_ARGS,
-    'code:mirror_mesh_arrays':       R_ARGS,
-    'code:mirror_mesh_file':         R_ARGS,
-    'code:mirror_plus_mesh':         'ideal and mesh mirrors of S4AdditionalNumericalMeshMirror not saved',
-    'code:multilayer_plane':         R_ARGS,
-    'code:multilayer_sphere':        R_ARGS,
-    'code:multilayer_ellipsoid':     R_ARGS,
-    'code:multilayer_hyperboloid':   R_ARGS,
-    'code:multilayer_paraboloid':    R_ARGS,
-    'code:multilayer_toroid':        R_ARGS,
-    'code:multilayer_conic':         R_ARGS,
-    'code:multilayer_mesh_file':     R_ARGS,
-    'code:grating_plane':            R_ARGS,
-    'code:grating_sphere':           R_ARGS,
-    'code:grating_ellipsoid':        R_ARGS,
-    'code:grating_hyperboloid':      R_ARGS,
-    'code:grating_paraboloid':       R_ARGS,
-    'code:grating_toroid':           R_ARGS,
-    'code:grating_conic':            R_ARGS,
-    'code:grating_mesh_file':        R_ARGS,
-    'code:crystal_plane':            R_ARGS,
-    'code:crystal_sphere':           R_ARGS,
-    'code:crystal_ellipsoid':        R_ARGS,
-    'code:crystal_hyperboloid':      R_ARGS,
-    'code:crystal_paraboloid':       R_ARGS,
-    'code:crystal_toroid':           R_ARGS,
-    'code:crystal_conic':            R_ARGS,
-    'code:crystal_mesh_file':        R_ARGS,
-    'code:phase_plate':              R_ARGS,
-    'code:mosaic_plane':             R_ARGS,
-    'code:mosaic_sphere':            R_ARGS,
-    'code:interface':                R_ARGS,
-    'code:lens':                     R_ARGS,
-    'code:crl':                      R_ARGS,
-    'code:transfocator':             R_ARGS,
-    'code:screen_slit':              R_ARGS,
-    'code:screen_stop':              R_ARGS,
-    'code:beam_movement':            R_ARGS,
-    'code:super_ideal_lens':         R_ARGS,
-    'trace:mirror_plane':            R_TRACE,
-    'trace:mirror_sphere':           R_TRACE,
-    'trace:mirror_sphere_ext':       R_TRACE,
-    'trace:mirror_ellipsoid':        R_TRACE,
-    'trace:mirror_hyperboloid':      R_TRACE,
-    'trace:mirror_paraboloid':       R_TRACE,
-    'trace:mirror_toroid':           R_TRACE,
-    'trace:mirror_conic':            R_TRACE,
-    'trace:mirror_mesh_arrays':      R_MESH,
-    'trace:mirror_mesh_file':        R_MESH,
-    'trace:mirror_plus_mesh':        R_MESH,
-    'trace:multilayer_plane':        R_TRACE,
-    'trace:multilayer_sphere':       R_TRACE,
-    'trace:multilayer_ellipsoid':    R_TRACE,
-    'trace:multilayer_hyperboloid':  R_TRACE,
-    'trace:multilayer_paraboloid':   R_TRACE,
-    'trace:multilayer_toroid':       R_TRACE,
-    'trace:multilayer_conic':        R_TRACE,
-    'trace:multilayer_mesh_file':    R_MESH,
-    'trace:grating_plane':           R_TRACE,
-    'trace:grating_sphere':          R_TRACE,
-    'trace:grating_ellipsoid':       R_TRACE,
-    'trace:grating_hyperboloid':     R_TRACE,
-    'trace:grating_paraboloid':      R_PARAB,
-    'trace:grating_toroid':          R_TRACE,
-    'trace:grating_conic':           R_TRACE,
-    'trace:grating_mesh_file':       R_MESH,
-    'trace:crystal_plane':           R_TRACE,
-    'trace:crystal_sphere':          R_TRACE,
-    'trace:crystal_ellipsoid':       R_TRACE,
-    'trace:crystal_hyperboloid':     R_TRACE,
-    'trace:crystal_paraboloid':      R_PARAB,
-    'trace:crystal_toroid':          R_TRACE,
-    'trace:crystal_conic':           R_TRACE,
-    'trace:crystal_mesh_file':       R_MESH,
-    'trace:phase_plate':             R_TRACE,
-    'trace:mosaic_plane':            R_TRACE,
-    'trace:mosaic_sphere':           R_TRACE,
-    'trace:interface':               R_TRACE,
-    'trace:lens':                    R_TRACE,
-    'trace:crl':                     R_TRACE,
-    'trace:transfocator':            R_TRACE,
-    'trace:screen_stop':             R_TRACE,
-    'trace:beam_movement':           R_TRACE,
-    'trace:super_ideal_lens':        R_TRACE,
-    'code:geometrical':              'SourceGeometrical: energy distribution, coherent_beam... not restored',
-    'code:grid_polar':               R_ARGS,
-    'beam:geometrical':              'SourceGeometrical: energy distribution, coherent_beam... not restored',
-    'beam:grid_polar':               'SourceGridPolar constructor arguments not saved',
-    'code:beamline':                 'beamline elements not rebuilt (see the element tests)',
-    'run:beamline':                  'beamline elements not rebuilt (see the element tests)',
-}
+XFAIL = {}
 
 
 def cases(names):

@@ -1,6 +1,7 @@
 """
 The s4 refractive lens (optical element and beamline element).
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 
 from syned.beamline.element_coordinates import ElementCoordinates
@@ -18,7 +19,7 @@ from shadow4.beamline.optical_elements.refractors.s4_additional_numerical_mesh_i
     S4AdditionalNumericalMeshInterface, S4AdditionalNumericalMeshInterfaceElement
 from shadow4.beamline.s4_optical_element_decorators import S4RefractiveLensOpticalElementDecorator
 
-class S4Lens(Lens, S4RefractiveLensOpticalElementDecorator):
+class S4Lens(S4JsonArguments, Lens, S4RefractiveLensOpticalElementDecorator):
     """
     Constructor.
 

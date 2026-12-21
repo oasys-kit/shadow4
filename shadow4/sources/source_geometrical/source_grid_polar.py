@@ -76,6 +76,23 @@ class SourceGridPolar(S4LightSourceBase):
         self._polarization_phase_deg = polarization_phase_deg
         self._coherent_beam = coherent_beam
 
+        # support text containg name of variable, help text and unit. Will be stored in self._support_dictionary
+        self._set_support_text([
+            ("real_space_width", "The widths of the real_space_width volume [2a,2b,2c] of the ellipsoid.", ""),
+            ("direction_space_width", "The angular aperture [Dx',Dz'].", ""),
+            ("real_space_points", "Number of points [Nradial,Nangular].", ""),
+            ("direction_space_points", "Number of points [Nradial',Nangular'].", ""),
+            ("real_space_center", "Center cartesian coordinates in real space [Xc,Yc,Zc].", ""),
+            ("direction_space_center", "Center coordinates in divergence space [X'_c,Z'_c].", ""),
+            ("name", "the name", ""),
+            ("nrays", "Number of rays (not used)", ""),
+            ("seed", "Seed for the Monte Carlo generator (not used).", ""),
+            ("wavelength", "The photon wavelength in m.", ""),
+            ("polarization_degree", "The polarization degree (cos_s / (cos_s + cos_p).", ""),
+            ("polarization_phase_deg", "The polarization phase in degrees (0=linear).", ""),
+            ("coherent_beam", "Random(incoherent) (0) or constant (coherent) s-phases.", ""),
+        ] )
+
 
     @classmethod
     def initialize_point_source(cls,

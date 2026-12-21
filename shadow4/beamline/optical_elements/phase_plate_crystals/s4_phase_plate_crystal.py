@@ -7,6 +7,7 @@ complex amplitudes t_sigma, t_pi for the sigma and pi polarizations (referred to
 therefore a phase retardation that converts, e.g., linear into circular polarization when the diffraction plane is
 at 45 deg from the incident polarization.
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 
 from syned.beamline.element_coordinates import ElementCoordinates
@@ -36,7 +37,7 @@ from shadow4.tools.logger import is_verbose
 import scipy.constants as codata
 
 
-class S4PhasePlateCrystal(Crystal):
+class S4PhasePlateCrystal(S4JsonArguments, Crystal):
     """
     Shadow4 Phase Plate Crystal Class
     This is a base class for perfect crystal phase plates, consisting in a thin crystal plate set to diffract in

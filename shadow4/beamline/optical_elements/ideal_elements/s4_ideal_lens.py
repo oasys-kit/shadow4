@@ -1,6 +1,7 @@
 """
 The s4 ideal lens (optical element and beamline element).
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 
 from syned.beamline.element_coordinates import ElementCoordinates
@@ -11,7 +12,7 @@ from shadow4.beamline.s4_optical_element_decorators import S4OpticalElementDecor
 from shadow4.beamline.s4_beamline_element import S4BeamlineElement
 
 
-class S4IdealLens(IdealLens, S4OpticalElementDecorator):
+class S4IdealLens(S4JsonArguments, IdealLens, S4OpticalElementDecorator):
     def __init__(self, name="Undefined",focal_x=0.0,focal_y=0.0):
         super().__init__(name=name,focal_x=focal_x,focal_y=focal_y)
 
@@ -124,7 +125,7 @@ class S4IdealLensElement(S4BeamlineElement):
         txt += "\n\nbeam, footprint = beamline_element.trace_beam()"
         return txt
 
-class S4SuperIdealLens(IdealLens, S4OpticalElementDecorator):
+class S4SuperIdealLens(S4JsonArguments, IdealLens, S4OpticalElementDecorator):
     def __init__(self, name="Undefined",focal_p_x=1.0, focal_p_y=1.0,
                                         focal_q_x=1.0, focal_q_y=1.0,):
         super().__init__(name=name, focal_x=1.0 / (1 / focal_p_x + 1 / focal_q_x), focal_y=1.0 / (1 / focal_p_y + 1 / focal_q_y))

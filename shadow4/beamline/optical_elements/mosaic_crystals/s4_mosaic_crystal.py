@@ -1,6 +1,7 @@
 """
 The s4 mosaic crystal base class (optical element and beamline element).
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 
 from syned.beamline.element_coordinates import ElementCoordinates
@@ -24,7 +25,7 @@ from dabax.dabax_xraylib import DabaxXraylib
 import scipy.constants as codata
 
 
-class S4MosaicCrystal(Crystal):
+class S4MosaicCrystal(S4JsonArguments, Crystal):
     """
     Shadow4 Mosaic Crystal Class
     This is a base class for mosaic crystal in reflection geometry (Bragg), using the diffracted beam.

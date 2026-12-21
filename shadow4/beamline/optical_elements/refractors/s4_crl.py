@@ -1,6 +1,7 @@
 """
 The s4 compound refractive lens, CRL (optical element and beamline element).
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 
 from syned.beamline.element_coordinates import ElementCoordinates
@@ -17,7 +18,7 @@ from shadow4.beamline.s4_optical_element_decorators import S4RefractiveLensOptic
 from shadow4.beamline.optical_elements.refractors.s4_lens import _get_lens_interfaces
 from shadow4.beamline.optical_elements.absorbers.s4_screen import S4Screen, S4ScreenElement
 
-class S4CRL(CRL, S4RefractiveLensOpticalElementDecorator):
+class S4CRL(S4JsonArguments, CRL, S4RefractiveLensOpticalElementDecorator):
     """
     Constructor.
 

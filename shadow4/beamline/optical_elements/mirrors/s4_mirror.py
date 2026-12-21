@@ -1,6 +1,7 @@
 """
 The s4 mirror base class (optical element and beamline element).
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 
 from syned.beamline.shape import Rectangle, Ellipse
@@ -20,7 +21,7 @@ from shadow4.optical_surfaces.s4_toroid import S4Toroid
 from shadow4.optical_surfaces.s4_mesh import S4Mesh
 from shadow4.tools.logger import is_verbose
 
-class S4Mirror(Mirror):
+class S4Mirror(S4JsonArguments, Mirror):
     """
     Shadow4 Mirror Class
     This is a base class for mirrors.

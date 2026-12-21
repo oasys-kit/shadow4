@@ -1,6 +1,7 @@
 """
 The s4 multilayer base class (optical element and beamline element).
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 
 from syned.beamline.shape import Rectangle, Ellipse
@@ -15,7 +16,7 @@ from shadow4.beam.s4_beam import S4Beam
 from shadow4.beamline.s4_beamline_element_movements import S4BeamlineElementMovements
 from shadow4.tools.logger import is_verbose, is_debug
 
-class S4Multilayer(Multilayer):
+class S4Multilayer(S4JsonArguments, Multilayer):
     """
     Shadow4 Multilayer Class
     This is a base class for multilayers.

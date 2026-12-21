@@ -1,6 +1,7 @@
 """
 The s4 ideal Fresnel zone plate (optical element and beamline element).
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 
 from syned.beamline.element_coordinates import ElementCoordinates
@@ -11,7 +12,7 @@ from shadow4.beamline.s4_optical_element_decorators import S4OpticalElementDecor
 from shadow4.beamline.s4_beamline_element import S4BeamlineElement
 
 
-class S4IdealFZP(IdealFZP, S4OpticalElementDecorator):
+class S4IdealFZP(S4JsonArguments, IdealFZP, S4OpticalElementDecorator):
     """
     Defines an ideal Fresnel Zone Plate.
 

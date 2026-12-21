@@ -6,6 +6,7 @@ Notes
 -----
 This is a stand-alone optical element (contrary to shadow3).
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 
 from syned.beamline.optical_elements.absorbers.absorber import Absorber
@@ -21,7 +22,7 @@ from shadow4.beamline.s4_optical_element_decorators import S4OpticalElementDecor
 from shadow4.beamline.s4_beamline_element import S4BeamlineElement
 from shadow4.beam.s4_beam import S4Beam
 
-class S4Screen(Absorber, S4OpticalElementDecorator):
+class S4Screen(S4JsonArguments, Absorber, S4OpticalElementDecorator):
     def __init__(self,
                  name="Undefined", boundary_shape=None,  # for syned absorber
                  i_abs=0,      # include absorption: 0=No, 1=using preprocessor file

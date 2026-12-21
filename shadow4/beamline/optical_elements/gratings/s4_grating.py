@@ -1,6 +1,7 @@
 """
 The s4 grating base class (optical element and beamline element).
 """
+from shadow4.tools.s4_json import S4JsonArguments
 import numpy
 import scipy.constants as codata
 
@@ -15,7 +16,7 @@ from shadow4.beamline.s4_beamline_element import S4BeamlineElement
 from shadow4.beamline.s4_beamline_element_movements import S4BeamlineElementMovements
 
 
-class S4Grating(GratingVLS, S4OpticalElementDecorator):
+class S4Grating(S4JsonArguments, GratingVLS, S4OpticalElementDecorator):
     """
     Shadow4 Grating Class
     This is a base class for a grating.

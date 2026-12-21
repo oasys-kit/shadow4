@@ -1,6 +1,7 @@
 """
 The s4 beam movement ideal element (optical element and beamline element).
 """
+from shadow4.tools.s4_json import S4JsonArguments
 from syned.beamline.optical_element import OpticalElement
 from syned.beamline.element_coordinates import ElementCoordinates
 
@@ -10,7 +11,7 @@ from shadow4.beamline.s4_beamline_element import S4BeamlineElement
 from shadow4.beam.s4_beam import S4Beam
 from shadow4.tools.logger import is_verbose, is_debug
 
-class S4BeamMovement(OpticalElement, S4OpticalElementDecorator):
+class S4BeamMovement(S4JsonArguments, OpticalElement, S4OpticalElementDecorator):
     def __init__(self, name="Undefined",
                  apply_flag=0, # 0=movement off, 1=movement on
                  translation_x=0.0,
