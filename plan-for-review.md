@@ -45,15 +45,19 @@ Ask before every commit/push. Loader for OASYS: syned-gui-2 (`syned_gui.json_loa
 - examples/sources/examples_sources_file_io.py: exec_commands not needed any more; it was broken
   (S4BendingMagnet ng_j, get_beam(verbose)): fixed.
 
-## 3b. Compatibility syned <-> shadow4
-- Found in step 3: S4Screen downgrades to the generic Absorber (should be Slit/BeamStopper by i_stop);
-  the movements of the elements are dropped without being reported.
-- Downgrade: syned.util.downgrade as is (S4* -> first syned class). To check: geometrical source -> EmptyLightSource
-  (nothing kept: report it); S4 element wrappers -> BeamlineElement.
-- Upgrade: shadow4/upgrade.py, syned class -> S4 class (Mirror -> S4 conic/sphere/ellipsoid... by surface shape,
-  Slit/BeamStopper -> S4Screen, Crystal, Grating, Multilayer, Lens/CRL, IdealLens); source settings
-  (number of rays, seed...) from arguments; no counterpart -> S4Empty/S4Screen placeholder, reported.
-- Python functions + command line; test: syned -> upgrade -> downgrade gives the original.
+## 3b. Compatibility syned <-> shadow4 -- DONE (not committed)
+- syned.util.downgrade (syned, syned-ai): hook to_syned_object() (an object gives its syned equivalent);
+  extra json entries of a beamline element (shadow4 movements) reported as not kept.
+- S4Screen.to_syned_object(): Screen / Slit / BeamStopper / Filter / FilterWithDensity (was the generic Absorber).
+- shadow4/tools/json_upgrade.py (functions + python -m shadow4.tools.json_upgrade): light sources (BM, undulator, wiggler: one photon
+  energy, nrays, seed from arguments), electron beam, Screen/Slit/BeamStopper/Filter(WithDensity) -> S4Screen,
+  IdealLens, IdealFZP, Mirror/Crystal(Bragg)/Grating(VLS)/Multilayer -> S4<shape><family> for all shapes
+  (cylinders, toroid, conic, mesh), Lens/CRL with conic surfaces; else S4Screen placeholder (reported).
+  Optical constants and densities from dabax (xraylib is optional in OASYS2); grating order from arguments (default -1).
+  Upgrade tests pass with xraylib blocked. S4Multilayer: dabax=None now uses the default library (crashed before).
+- tests/test_upgrade_downgrade.py: each supported syned object upgrades to shadow4 (traces) and downgrades back
+  to the same json (64 passed); known: plain Grating comes back as GratingVLS. Docs: json.rst.
+- Not upgraded: Laue crystals, Interface, lenses with non-conic surfaces, K_horizontal of IDs.
 
 ## 4. OASYS2-SHADOW4
 - config_from_json (sources, optics); per widget syned_classes(), populate_specific_from_syned(),

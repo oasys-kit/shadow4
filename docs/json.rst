@@ -46,18 +46,45 @@ Example
 with movements), writes it in ``beamline_shadow4.json``, loads it and traces it again (identical beam),
 and writes it also in plain syned (``beamline_syned.json``) with ``syned.util.downgrade``.
 
-Converting to plain syned
--------------------------
+Converting from and to plain syned
+----------------------------------
 
-A shadow4 file is converted into plain syned (readable by any syned-based program) with
-``syned.util.downgrade``; the shadow4-only parameters are dropped and listed in the report:
+A plain syned file (e.g. written by OASYS2-SYNED or another syned-based program) is converted into shadow4
+objects with ``shadow4.tools.json_upgrade``; a shadow4 file is converted into plain syned with ``syned.util.downgrade``
+(the shadow4-only parameters are dropped and listed in the report):
 
 .. code-block:: python
 
+    from shadow4.tools.json_upgrade import upgrade
     from syned.util.downgrade import downgrade
 
+    shadow4_beamline, report = upgrade(syned_beamline, light_source_parameters={"nrays": 50000, "photon_energy": 8000.0})
     syned_beamline, report = downgrade(shadow4_beamline)
 
 Command line::
 
+    python -m shadow4.tools.json_upgrade syned.json shadow4.json --nrays 50000 --photon-energy 8000
     python -m syned.util.downgrade shadow4.json syned.json --import shadow4
+
+Upgrade:
+
+* a ``LightSource`` with a bending magnet, an undulator or a wiggler becomes the shadow4 light source
+  (``S4ElectronBeam`` and ``S4BendingMagnet``/``S4Undulator``/``S4Wiggler``) for one photon energy
+  (``photon_energy``, default: the resonance for an undulator, 10 keV otherwise), with ``nrays`` and ``seed``;
+  an ``EmptyLightSource`` is kept: add a shadow4 source;
+* ``Screen``, ``Slit``, ``BeamStopper``, ``Filter`` and ``FilterWithDensity`` become an ``S4Screen``
+  (absorption calculated with dabax); ``IdealLens`` and ``IdealFZP`` the shadow4 ideal elements;
+* ``Mirror``, ``Crystal`` (Bragg), ``Grating``/``GratingVLS`` and ``Multilayer`` become the shadow4 class of their
+  surface shape (plane, sphere, ellipsoid, hyperboloid, paraboloid, cylinders, toroid, conic, numerical mesh),
+  defined with the syned parameters. Parameters not in syned are set and reported: mirror reflectivity with
+  dabax for the coating (density from dabax), crystal and multilayer reflectivities with dabax, grating
+  order ``grating_order`` (default -1);
+* ``Lens`` and ``CRL`` with conic surfaces become ``S4Lens`` and ``S4CRL`` (refraction index with dabax);
+* anything else becomes an ``S4Screen`` with the same name (reported).
+
+The optical constants use dabax (the default ``DabaxXraylib`` library), as xraylib is optional in OASYS2.
+
+Downgrade: each object becomes its syned class (an ``S4Screen`` a ``Screen``, ``Slit``, ``BeamStopper`` or
+``Filter``); the geometrical sources become an ``EmptyLightSource``; the movements are dropped (reported).
+For the supported classes, upgrade followed by downgrade gives back the original syned file
+(``tests/test_upgrade_downgrade.py``; a plain ``Grating`` comes back as a ``GratingVLS``).

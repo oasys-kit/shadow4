@@ -96,6 +96,32 @@ class S4Screen(S4JsonArguments, Absorber, S4OpticalElementDecorator):
             "dabax":    dabax_txt,
         }
 
+    def to_syned_object(self):
+        """
+        Returns the syned equivalent (used by syned.util.downgrade): a Screen (no boundary, no absorption), a Slit
+        (i_stop=0) or a BeamStopper (i_stop=1), or a Filter (absorption; a FilterWithDensity if the density is not
+        the one of dabax).
+
+        Returns
+        -------
+        instance of a syned optical element
+        """
+        from syned.beamline.optical_elements.ideal_elements.screen import Screen
+        from syned.beamline.optical_elements.absorbers.slit import Slit
+        from syned.beamline.optical_elements.absorbers.beam_stopper import BeamStopper
+        from syned.beamline.optical_elements.absorbers.filter import Filter
+        from syned.beamline.optical_elements.absorbers.filter_with_density import FilterWithDensity
+        name, boundary_shape = self.get_name(), self.get_boundary_shape()
+        if type(boundary_shape).__name__ == "BoundaryShape": boundary_shape = None  # the default: no boundary
+        if self._i_abs != 0:
+            from shadow4.tools.json_upgrade import material_density
+            if material_density(self._material) == self._density:
+                return Filter(name=name, boundary_shape=boundary_shape, material=self._material, thickness=self._thick)
+            return FilterWithDensity(name=name, boundary_shape=boundary_shape, material=self._material,
+                                     thickness=self._thick, density=self._density)
+        if boundary_shape is None: return Screen(name=name)
+        return (BeamStopper if self._i_stop else Slit)(name=name, boundary_shape=boundary_shape)
+
     def get_info(self):
         """
         Returns the specific information of the S4 screen optical element.

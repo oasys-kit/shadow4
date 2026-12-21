@@ -69,7 +69,7 @@ class S4Multilayer(S4JsonArguments, Multilayer):
     roughness_S : float, optional
             The roughness RMS in Angstroms for the SUBSTRATE; used for f_refl=4,5.
     dabax : None or instance of DabaxXraylib,
-        The pointer to the dabax library  (used for f_refl=5).
+        The pointer to the dabax library  (used for f_refl=5; None: the default library).
 
     Returns
     -------
@@ -450,7 +450,7 @@ class S4MultilayerElement(S4BeamlineElement):
                                     bilayer_thickness=soe._period,
                                     bilayer_gamma=soe._Gamma,
                                     use_xraylib_or_dabax=1,
-                                    dabax=soe._dabax,
+                                    dabax=soe._dabax if soe._dabax is not None else DabaxXraylib(),  # None: default library
                                     )
 
             if is_verbose():
